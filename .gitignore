@@ -1,0 +1,21 @@
+# Blender backups and temp renders
+*.blend1
+*.blend2
+*.blend@
+out/renders/strip_*.png
+out/renders/*_crop.png
+out/renders/*_inspect.png
+out/renders/seam_check.png
+out/renders/hero_final_preview.png
+out/renders/waist_final_preview.png
+out/renders/crown_final_preview.png
+out/renders/waist_strip0_preview.png
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

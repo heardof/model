@@ -1,0 +1,51 @@
+{
+  "project": "Canton Tower 1:1 parametric reconstruction",
+  "units": "metres",
+  "coordinate_system": "Z up, tower axis at world origin",
+  "heights": {
+    "total_height": 600.0,
+    "main_tower": 454.0,
+    "steel_lattice_top": 450.0,
+    "roof_deck": 454.0,
+    "antenna_length": 146.0,
+    "waist_elevation": 278.8
+  },
+  "cross_sections": {
+    "base": { "elevation": -10.0, "major": 80.0, "minor": 60.0 },
+    "waist": { "elevation": 278.8, "major": 27.5, "minor": 20.65 },
+    "roof": { "elevation": 450.0, "major": 54.0, "minor": 40.5 },
+    "core": { "major": 17.0, "minor": 14.0 }
+  },
+  "structure": {
+    "steel_columns": 24,
+    "ring_beams": 46,
+    "diagonal_braces": 1104,
+    "twist_degrees": 135.0,
+    "closed_function_zones": [
+      { "code": "A", "z0": -5.0, "z1": 32.0 },
+      { "code": "B", "z0": 84.0, "z1": 116.0 },
+      { "code": "C", "z0": 147.0, "z1": 168.0 },
+      { "code": "D", "z0": 334.0, "z1": 355.0 },
+      { "code": "E", "z0": 407.0, "z1": 433.0 },
+      { "code": "F", "z0": 450.0, "z1": 454.0 }
+    ]
+  },
+  "top_features": {
+    "ferris_wheel_diameter": 45.0,
+    "ferris_wheel_capsules": 16,
+    "ferris_wheel_elevation": 452.2,
+    "outdoor_deck_488": true,
+    "antenna_lattice_454_520": true,
+    "aviation_lights": [488, 520, 556, 588, 600]
+  },
+  "files": {
+    "blend_editable": "out/广州塔_1比1模型.blend",
+    "blend_mesh": "out/广州塔_1比1模型_网格版.blend",
+    "glb": "out/广州塔_1比1模型.glb"
+  },
+  "notes": [
+    "Control dimensions from public official/engineering sources; figures rounded to published values.",
+    "The upper ellipse twist is modelled at 135 degrees. Some popular sources quote 45 degrees for the ellipse axis rotation; 135 degrees is used for the point-to-point column twist.",
+    "The model is a parametric reconstruction, not a laser scan; secondary details are inferred from reference photography."
+  ]
+}
