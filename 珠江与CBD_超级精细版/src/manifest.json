@@ -1,0 +1,376 @@
+[
+  {
+    "id": "00",
+    "name": "广州塔",
+    "file": "00_广州塔_600m.blend",
+    "height": 600,
+    "loc": [
+      0,
+      0
+    ],
+    "kind": "existing"
+  },
+  {
+    "id": "01",
+    "name": "西塔 IFC",
+    "file": "01_西塔_IFC_440m.blend",
+    "height": 440.75,
+    "loc": [
+      -92.4,
+      1255.5
+    ],
+    "kind": "existing"
+  },
+  {
+    "id": "02",
+    "name": "东塔 CTF",
+    "file": "02_东塔_CTF_530m.blend",
+    "height": 530,
+    "loc": [
+      167,
+      1248.2
+    ],
+    "kind": "existing"
+  },
+  {
+    "id": "03",
+    "name": "中信广场",
+    "file": "03_中信广场_390m.blend",
+    "height": 390.2,
+    "loc": [
+      29.3,
+      3943
+    ],
+    "kind": "existing"
+  },
+  {
+    "id": "05a",
+    "name": "珠江城大厦",
+    "file": "05a_珠江城大厦_310m.blend",
+    "height": 309.6,
+    "loc": [
+      -350,
+      1500
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "05b",
+    "name": "利通广场",
+    "file": "05b_利通广场_303m.blend",
+    "height": 302.7,
+    "loc": [
+      500,
+      1450
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "05c",
+    "name": "富力中心",
+    "file": "05c_富力中心_243m.blend",
+    "height": 243.0,
+    "loc": [
+      -600,
+      1300
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "05d",
+    "name": "广州银行大厦",
+    "file": "05d_广州银行大厦_268m.blend",
+    "height": 267.8,
+    "loc": [
+      650,
+      1750
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "06",
+    "name": "广晟国际大厦",
+    "file": "06_广晟国际大厦_360m.blend",
+    "height": 360,
+    "loc": [
+      -650,
+      2360
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "07",
+    "name": "越秀金融大厦",
+    "file": "07_越秀金融大厦_309m.blend",
+    "height": 309.4,
+    "loc": [
+      -300,
+      1900
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "08",
+    "name": "广发证券大厦",
+    "file": "08_广发证券大厦_308m.blend",
+    "height": 308,
+    "loc": [
+      300,
+      2200
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "09",
+    "name": "富力盈凯广场",
+    "file": "09_富力盈凯广场_296m.blend",
+    "height": 296.2,
+    "loc": [
+      -500,
+      1600
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "10",
+    "name": "粤海金融中心",
+    "file": "10_粤海金融中心_284m.blend",
+    "height": 283.9,
+    "loc": [
+      450,
+      2000
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "11",
+    "name": "高德置地冬广场南塔",
+    "file": "11_高德置地冬广场_283m.blend",
+    "height": 282.8,
+    "loc": [
+      -200,
+      2600
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "12",
+    "name": "天盈广场东塔",
+    "file": "12_天盈广场东塔_270m.blend",
+    "height": 270,
+    "loc": [
+      800,
+      2100
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "13",
+    "name": "凯华国际中心",
+    "file": "13_凯华国际中心_253m.blend",
+    "height": 252.6,
+    "loc": [
+      -800,
+      2700
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "14",
+    "name": "合景国际金融广场",
+    "file": "14_合景国际金融广场_200m.blend",
+    "height": 200,
+    "loc": [
+      -250,
+      2050
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "15",
+    "name": "侨鑫国际金融中心",
+    "file": "15_侨鑫国际金融中心_200m.blend",
+    "height": 200,
+    "loc": [
+      250,
+      2400
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "16",
+    "name": "富力丽思卡尔顿酒店",
+    "file": "16_富力丽思卡尔顿_180m.blend",
+    "height": 180,
+    "loc": [
+      -700,
+      2100
+    ],
+    "kind": "residential"
+  },
+  {
+    "id": "17",
+    "name": "广州海航威斯汀酒店",
+    "file": "17_海航威斯汀_175m.blend",
+    "height": 174.9,
+    "loc": [
+      400,
+      2800
+    ],
+    "kind": "residential"
+  },
+  {
+    "id": "18",
+    "name": "广州W酒店",
+    "file": "18_广州W酒店_170m.blend",
+    "height": 169.5,
+    "loc": [
+      650,
+      2500
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "19",
+    "name": "合景科盛广场",
+    "file": "19_合景科盛广场_168m.blend",
+    "height": 168,
+    "loc": [
+      -550,
+      2800
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "20",
+    "name": "保利国际广场",
+    "file": "20_保利国际广场_160m.blend",
+    "height": 160,
+    "loc": [
+      900,
+      3000
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "21",
+    "name": "大都会广场",
+    "file": "21_大都会广场_182m.blend",
+    "height": 182,
+    "loc": [
+      -800,
+      3000
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "22",
+    "name": "中石化大厦",
+    "file": "22_中石化大厦_180m.blend",
+    "height": 180,
+    "loc": [
+      -950,
+      2200
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "23",
+    "name": "广州图书馆",
+    "file": "23_广州图书馆_100m.blend",
+    "height": 100,
+    "loc": [
+      300,
+      1850
+    ],
+    "kind": "library"
+  },
+  {
+    "id": "24",
+    "name": "广东省博物馆",
+    "file": "24_广东省博物馆_48m.blend",
+    "height": 48,
+    "loc": [
+      500,
+      2000
+    ],
+    "kind": "museum"
+  },
+  {
+    "id": "25",
+    "name": "广州大剧院",
+    "file": "25_广州大剧院_40m.blend",
+    "height": 40,
+    "loc": [
+      -350,
+      1950
+    ],
+    "kind": "opera"
+  },
+  {
+    "id": "26",
+    "name": "广州市第二少年宫",
+    "file": "26_广州市第二少年宫_46m.blend",
+    "height": 46,
+    "loc": [
+      -500,
+      2250
+    ],
+    "kind": "youth"
+  },
+  {
+    "id": "27",
+    "name": "天河体育中心",
+    "file": "27_天河体育中心_60m.blend",
+    "height": 60,
+    "loc": [
+      0,
+      3500
+    ],
+    "kind": "stadium"
+  },
+  {
+    "id": "28",
+    "name": "海心沙看台",
+    "file": "28_海心沙看台_40m.blend",
+    "height": 40,
+    "loc": [
+      0,
+      500
+    ],
+    "kind": "stadium"
+  },
+  {
+    "id": "29",
+    "name": "天汇广场西塔",
+    "file": "29_天汇广场西塔_180m.blend",
+    "height": 180,
+    "loc": [
+      850,
+      1700
+    ],
+    "kind": "residential"
+  },
+  {
+    "id": "30",
+    "name": "高德置地春广场",
+    "file": "30_高德置地春广场_160m.blend",
+    "height": 160,
+    "loc": [
+      -350,
+      2400
+    ],
+    "kind": "office"
+  },
+  {
+    "id": "31",
+    "name": "珠江投资大厦",
+    "file": "31_珠江投资大厦_150m.blend",
+    "height": 150,
+    "loc": [
+      -900,
+      1500
+    ],
+    "kind": "office"
+  }
+]

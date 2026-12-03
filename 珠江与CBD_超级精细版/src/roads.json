@@ -1,0 +1,20 @@
+[
+ {"id":"R01","name":"临江大道","file":"R01_临江大道_2300m.blend","length":2300,"width":46,"sidewalk":7,"median":4,"lanes":8,"loc":[0,215],"rot":0},
+ {"id":"R02","name":"阅江西路","file":"R02_阅江西路_1500m.blend","length":1500,"width":32,"sidewalk":5,"median":0,"lanes":4,"loc":[-80,-220],"rot":0},
+ {"id":"R03","name":"艺洲路","file":"R03_艺洲路_1100m.blend","length":1100,"width":30,"sidewalk":4.5,"median":0,"lanes":4,"loc":[0,-430],"rot":0},
+ {"id":"R04","name":"双塔路","file":"R04_双塔路_700m.blend","length":700,"width":28,"sidewalk":4,"median":0,"lanes":4,"loc":[0,-90],"rot":0},
+ {"id":"R05","name":"花城大道","file":"R05_花城大道_1900m.blend","length":1900,"width":50,"sidewalk":7,"median":6,"lanes":8,"loc":[0,1320],"rot":0},
+ {"id":"R06","name":"金穗路","file":"R06_金穗路_1900m.blend","length":1900,"width":44,"sidewalk":6,"median":4,"lanes":6,"loc":[0,2240],"rot":0},
+ {"id":"R07","name":"华夏路","file":"R07_华夏路_3000m.blend","length":3000,"width":40,"sidewalk":6,"median":3,"lanes":6,"loc":[-520,1800],"rot":90},
+ {"id":"R08","name":"珠江西路","file":"R08_珠江西路_3000m.blend","length":3000,"width":32,"sidewalk":5,"median":0,"lanes":4,"loc":[-260,1800],"rot":90},
+ {"id":"R09","name":"珠江东路","file":"R09_珠江东路_3000m.blend","length":3000,"width":32,"sidewalk":5,"median":0,"lanes":4,"loc":[260,1800],"rot":90},
+ {"id":"R10","name":"冼村路","file":"R10_冼村路_3000m.blend","length":3000,"width":36,"sidewalk":5,"median":2,"lanes":4,"loc":[520,1800],"rot":90},
+ {"id":"R11","name":"猎德大道","file":"R11_猎德大道_3000m.blend","length":3000,"width":44,"sidewalk":6,"median":4,"lanes":6,"loc":[820,1800],"rot":90},
+ {"id":"R12","name":"海清路","file":"R12_海清路_2600m.blend","length":2600,"width":32,"sidewalk":5,"median":0,"lanes":4,"loc":[-760,1800],"rot":90},
+ {"id":"R13","name":"磨碟沙路","file":"R13_磨碟沙路_1200m.blend","length":1200,"width":30,"sidewalk":5,"median":0,"lanes":4,"loc":[320,-620],"rot":90},
+ {"id":"R14","name":"新港东路","file":"R14_新港东路_2200m.blend","length":2200,"width":40,"sidewalk":6,"median":3,"lanes":6,"loc":[0,-850],"rot":0},
+ {"id":"R15","name":"阅江中路","file":"R15_阅江中路_700m.blend","length":700,"width":44,"sidewalk":6,"median":4,"lanes":6,"loc":[1100,310],"rot":0},
+ {"id":"R16","name":"海心沙环路","file":"R16_海心沙环路_450m.blend","length":450,"width":24,"sidewalk":4,"median":0,"lanes":2,"loc":[-100,-120],"rot":0},
+ {"id":"R17","name":"琶洲大道","file":"R17_琶洲大道_1800m.blend","length":1800,"width":36,"sidewalk":6,"median":3,"lanes":4,"loc":[0,-1450],"rot":0},
+ {"id":"R18","name":"中轴大道","file":"R18_中轴大道_3600m.blend","length":3600,"width":64,"sidewalk":8,"median":8,"lanes":8,"loc":[0,1800],"rot":90}
+]
