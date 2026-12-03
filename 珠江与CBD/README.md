@@ -31,8 +31,8 @@
 
 ## 渲染
 
-- `renders/广州塔_珠江_CBD_全景_2560x1600.png` — 主图，2560×1600，Cycles 48 samples，AgX。
-- `renders/models/01_IFC_check.png`、`02_CTF_check.png`、`03_CITIC_check.png`、`04_river_check.png`、`05a_check.png` — 单栋检查渲染。
+- `renders/广州塔_珠江_CBD_全景_3200x2000.png` — 主图，3200×2000，Cycles 48 samples，AgX；左右半幅分别渲染后拼接，规避 4.1MP 一次性降噪的内存峰值。
+- `renders/models/01_IFC_check.png`、`02_CTF_check.png`、`03_CITIC_check.png`、`04_river_check.png`、`05a_check.png`、`05b_check.png`、`05c_check.png`、`05d_check.png` — 单栋检查渲染。
 - `renders/00_广州塔_1比1_黄昏主图.png` 等 — 沿用上一版广州塔单体成品图。
 
 ## 源文件与复现
@@ -41,7 +41,9 @@
 - `src/models/01_ifc_west.py` … `05_secondary.py` — 逐栋建模脚本。
 - `src/06_compose_final.py` — 删除原程序化体量，按真实坐标 append 各栋与珠江，重设黄昏灯光/相机。
 - `src/enhance_final.py` — 背景城市窗点、水面与桥灯增强。
-- `src/render_final.py` — 2560×1600 成品渲染。
+- `src/render_final.py` — 3200×2000 成品渲染参数。
+- `src/render_final_halves.py` — 3200×2000 左右半幅渲染并拼接，用于规避降噪内存峰值。
+- `src/render_single.py` — 单栋 3/4 视角检查渲染。
 
 复现单栋：
 
