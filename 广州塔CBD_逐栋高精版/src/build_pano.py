@@ -101,15 +101,18 @@ def main():
                   ('pano_lt.blend', 'Leatop_Tower', (500, 2111, ZT))]
     for fn, cid, loc in NEW_TOWERS:
         append_coll(os.path.join(NEW, fn), cid, loc)
+    NEW8 = [('pano_rf.blend', 'RF_Center', (-600, 1961, ZT)),
+            ('pano_bank.blend', 'GZ_Bank_Tower', (650, 2411, ZT)),
+            ('pano_yuexiu.blend', 'Yuexiu_Fin', (-300, 2461, ZT)),
+            ('pano_gf.blend', 'GF_Securities', (300, 2761, ZT)),
+            ('pano_rfy.blend', 'RF_Yingkai', (-500, 2261, ZT)),
+            ('pano_gt.blend', 'GTD_Winter', (-250, 2561, ZT)),
+            ('pano_ty.blend', 'Tianying_East', (800, 2761, ZT)),
+            ('pano_kh.blend', 'Kaihua_Intl', (-800, 2961, ZT))]
+    for fn, cid, loc in NEW8:
+        append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 次级塔楼（沿用旧工程逐栋模型）
     towers = [('05c_富力中心_243m.blend', '05c', (-600, 1961)),
-              ('05d_广州银行大厦_268m.blend', '05d', (650, 2411)),
-              ('07_越秀金融大厦_309m.blend', '07', (-300, 2461)),
-              ('08_广发证券大厦_308m.blend', '08', (300, 2761)),
-              ('09_富力盈凯广场_296m.blend', '09', (-500, 2261)),
-              ('11_高德置地冬广场_283m.blend', '11', (-250, 2561)),
-              ('12_天盈广场东塔_270m.blend', '12', (800, 2761)),
-              ('13_凯华国际中心_253m.blend', '13', (-800, 2961)),
               ('23_广州图书馆_100m.blend', '23', (-350, 2510)),
               ('24_广东省博物馆_48m.blend', '24', (620, 2620)),
               ('25_广州大剧院_40m.blend', '25', (300, 2510)),
@@ -160,13 +163,13 @@ def main():
 
     # ---------- 光照
     K.world_gradient(0.72, horizon=(0.86, 0.50, 0.26), mid=(0.26, 0.36, 0.50), zenith=(0.05, 0.14, 0.38), zmax=0.30, horizon_pos=0.0, mid_pos=0.30)
-    K.sun(energy=9.2, elev=25, az=-96, color=(1.0, 0.70, 0.45), angle=0.7)
+    K.sun(energy=9.0, elev=24, az=-62, color=(1.0, 0.72, 0.47), angle=0.8)
     K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 18000000, (1.0, 0.80, 0.60), (2400, 1200))
     K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
     K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
 
     K.camera((400, -2050, 430), (430, 1120, 265), lens=42)
-    K.settings(2400, 1000, samples=84, exposure=-0.14, look='AgX - High Contrast')
+    K.settings(2400, 1000, samples=84, exposure=-0.16, look='AgX - High Contrast')
     out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('SAVED', out, len(bpy.data.objects))
