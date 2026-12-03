@@ -1,0 +1,174 @@
+"""广州塔 · 珠江 · 二沙岛 总景：把已建成的二沙岛整体嵌入广州塔珠江景观。
+   底景复用旧工程逐栋模型（广州塔 / 西塔 / 东塔 / 中信 / 珠江新城各楼 / 海心沙），
+   二沙岛与六栋单体用本工程最高规格材质重新建。"""
+import bpy, sys, os, math, random
+from mathutils import Vector
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scene_kit as K, lib_set, lib_star, island_kit as IK
+import hero_mat as HM
+from detail_lib import reset_scene, new_collection, add_root, Builder
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OLD = '/home/user/Doubao/chats/38457656462968578/models/20261203-广州塔-珠江与CBD-逐栋精细版/out/models'
+NEW = os.path.join(ROOT, 'out', 'models')
+ZT = 3.2
+Y_S = 60          # 海珠岸线
+Y_I0, Y_I1 = 380, 980   # 二沙岛
+Y_N = 1180        # 天河岸线
+
+def append_coll(path, name, loc, scale=1.0, rot=0.0):
+    with bpy.data.libraries.load(path, link=False) as (src, dst):
+        if name not in src.collections:
+            print('NOCOLL', name, path); return None
+        dst.collections = [name]
+    c = dst.collections[0]
+    if c.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(c)
+    root = None
+    for o in c.objects:
+        if o.type == 'EMPTY' and o.parent is None:
+            root = o; break
+    if root is None:
+        root = bpy.data.objects.new(name + '_root', None)
+        c.objects.link(root)
+        for o in list(c.objects):
+            if o is not root and o.parent is None:
+                o.parent = root
+    root.location = (loc[0], loc[1], loc[2] if len(loc) > 2 else 0.0)
+    root.rotation_euler = (0, 0, math.radians(rot))
+    root.scale = (scale, scale, scale)
+    return c
+
+def road(coll, root, m, x, y, sx, sy, name='RD', line=True, rot=0.0):
+    b = Builder(name, m['road'])
+    b.box(x, y, ZT + 0.02, sx, sy, 0.12, rot=rot)
+    b.build(coll, root)
+    if line:
+        b = Builder(name + '_L', m['line'])
+        b.box(x, y, ZT + 0.10, sx if sx > sy else 0.24, 0.24 if sx > sy else sy, 0.012, rot=rot)
+        b.build(coll, root)
+
+def main():
+    reset_scene()
+    lib_set.FRESH = False
+    lib_star.FRESH = False
+    m = IK.M()
+
+    coll = new_collection('GZ_LAND')
+    root = add_root('GZ_ROOT', coll)
+
+    # ---------- 江与岸
+    IK.water(coll, root, 22000, 0.0)
+    IK.bank(coll, root, 'HK_SouthBank', -5200, Y_S, ZT, -9000, 9000, m, edge_y=Y_S)
+    IK.bank_detail(coll, root, m, Y_S, -1, ZT, -8000, 8000, prom=26, roadw=26)
+    IK.bank_trees(coll, root, m, 6, -7800, 7800, step=54)
+    IK.bank(coll, root, 'HK_NorthBank', Y_N, 9200, ZT, -9000, 9000, m, edge_y=Y_N)
+    IK.bank_detail(coll, root, m, Y_N, +1, ZT, -8000, 8000, prom=26, roadw=28)
+    IK.bank_trees(coll, root, m, Y_N + 60, -7800, 7800, step=56)
+
+    # ---------- 二沙岛
+    o = IK.Outline(-120, 1780, (Y_I0 + Y_I1) / 2, (Y_I1 - Y_I0) / 2, cap=0.09)
+    IK.island_body(coll, root, o, m, ztop=ZT, n=96)
+    IK.ring_road(coll, root, o, m, ztop=ZT, width=12, inset=26)
+    IK.walkway(coll, root, o, m, ztop=ZT, width=4.0, inset=13)
+    IK.riverside_trees(coll, root, o, m, ztop=ZT, inset=8, step=34, h=(9, 15))
+    IK.grove(coll, root, m, o, [
+        (160, 500, 610, 800), (650, 1010, 590, 780), (1100, 1440, 600, 790),
+        (1480, 1690, 760, 920), (1480, 1690, 430, 620), (1600, 1780, 620, 760),
+    ], count=170, seed=41)
+
+    # ---------- 珠江新城路网与中轴
+    road(coll, root, m, 0, 3000, 60, 4200, 'RD_Axis', True)
+    for side in (-1, 1):
+        b = Builder('RD_Side', m['pave']); b.box(side * 34, 3000, ZT + 0.12, 8, 4200, 0.2); b.build(coll, root)
+    for yy in (1450, 2100, 2800, 3600):
+        road(coll, root, m, 0, yy, 2100, 42, 'RD_X%d' % yy)
+    # 中轴绿化 + 行道树
+    b = Builder('RD_Median', m['grass']); b.box(0, 3000, ZT + 0.16, 10, 4200, 0.3); b.build(coll, root)
+    IK.bank_trees(coll, root, m, Y_N + 120, -1200, 1200, step=60, h=(9, 13))
+    # 花城广场
+    b = Builder('PL_Ground', m['pave']); b.box(0, 2450, ZT + 0.06, 260, 900, 0.12); b.build(coll, root)
+    b = Builder('PL_Green', m['grass']); b.box(0, 2450, ZT + 0.12, 200, 820, 0.2); b.build(coll, root)
+
+    # ---------- 广州塔（旧工程） 
+    append_coll(os.path.join(OLD, '00_广州塔_600m.blend'), 'CantonTower', (0, 0, ZT))
+    # ---------- 六栋主力塔楼（本轮新建最高规格）
+    NEW_TOWERS = [('pano_ifc.blend', 'IFC_West_Tower', (-92, 1916, ZT)),
+                  ('pano_ctf.blend', 'CTF_East_Tower', (167, 1909, ZT)),
+                  ('pano_citic.blend', 'CITIC_Plaza', (29, 4604, ZT)),
+                  ('pano_prt.blend', 'PRT_Tower', (-350, 2161, ZT)),
+                  ('pano_gs.blend', 'Guangsheng_Tower', (-650, 2921, ZT)),
+                  ('pano_lt.blend', 'Leatop_Tower', (500, 2111, ZT))]
+    for fn, cid, loc in NEW_TOWERS:
+        append_coll(os.path.join(NEW, fn), cid, loc)
+    # ---------- 次级塔楼（沿用旧工程逐栋模型）
+    towers = [('05c_富力中心_243m.blend', '05c', (-600, 1961)),
+              ('05d_广州银行大厦_268m.blend', '05d', (650, 2411)),
+              ('07_越秀金融大厦_309m.blend', '07', (-300, 2461)),
+              ('08_广发证券大厦_308m.blend', '08', (300, 2761)),
+              ('09_富力盈凯广场_296m.blend', '09', (-500, 2261)),
+              ('11_高德置地冬广场_283m.blend', '11', (-250, 2561)),
+              ('12_天盈广场东塔_270m.blend', '12', (800, 2761)),
+              ('13_凯华国际中心_253m.blend', '13', (-800, 2961)),
+              ('23_广州图书馆_100m.blend', '23', (-350, 2510)),
+              ('24_广东省博物馆_48m.blend', '24', (620, 2620)),
+              ('25_广州大剧院_40m.blend', '25', (300, 2510)),
+              ('27_天河体育中心_60m.blend', '27', (0, 4161))]
+    for fn, cid, loc in towers:
+        append_coll(os.path.join(OLD, fn), cid, (loc[0], loc[1], ZT))
+
+    append_coll(os.path.join(OLD, '28_海心沙看台_40m.blend'), '28', (-380, 1080, ZT), scale=1.2)
+    append_coll(os.path.join(OLD, '04a_海心桥_488m.blend'), 'Haixin_Bridge', (60, 300, ZT), scale=0.55)
+    append_coll(os.path.join(OLD, '04c_广州塔有轨电车站.blend'), 'Canton_Tram_Station', (0, 130, ZT), scale=1.0)
+
+    # ---------- 六栋单体（最高规格材质）
+    def place(fn, x, y, rot=0.0):
+        c, r = fn()
+        r.location = (x, y, ZT); r.rotation_euler = (0, 0, math.radians(rot))
+        return c
+
+    place(lib_star.build, 330, 700)
+    place(lib_set.sport, 830, 680)
+    place(lib_set.museum, 1270, 690)
+    place(lambda: lib_set.villa('A'), 1560, 830)
+    place(lambda: lib_set.villa('B'), 1560, 550)
+    place(lib_set.apartment, 1700, 680)
+
+    # ---------- 海珠滨江：公园 + 道路 + 行道树
+    road(coll, root, m, 0, -420, 9000, 26, 'RD_S1')
+    road(coll, root, m, 0, -980, 9000, 22, 'RD_S2')
+    for yy in (-420, -980):
+        IK.bank_trees(coll, root, m, yy + 26, -4200, 4200, step=44, h=(9, 15))
+    b = Builder('PK_Tower', m['grass']); b.box(0, 0, ZT + 0.04, 520, 520, 0.10); b.build(coll, root)
+    b = Builder('PK_Plaza', m['pave']); b.box(0, 0, ZT + 0.10, 170, 170, 0.08); b.build(coll, root)
+    b = Builder('PK_TowerG', m['grass']); b.box(0, 0, ZT + 0.09, 300, 300, 0.12); b.build(coll, root)
+    # ---------- 城市基底（灰褐硬地，让街区之间读成街道）
+    b = Builder('CBD_Ground', HM.pbr('CBD_Ground', (0.145, 0.138, 0.126), rough=0.72, bump=0.18, bump_scale=4,
+                                     color2=(0.105, 0.102, 0.098), color_scale=2.2, bevel=0.0))
+    b.box(0, 3050, ZT + 0.02, 8600, 3800, 0.10); b.build(coll, root)
+    # ---------- 珠江新城街区肌理（填补塔楼之间的空地）
+    tw = [(-92,1916),(167,1909),(-350,2161),(500,2111),(-600,1961),(650,2411),
+          (-650,2921),(-300,2461),(300,2761),(-500,2261),(-250,2561),(800,2761),
+          (-800,2961),(-350,2510),(620,2620),(300,2510),(0,4161),(29,4604)]
+    avoid = [(x - 75, x + 75, y - 75, y + 75) for x, y in tw]
+    IK.urban_fabric(coll, root, m, -1250, 1250, 1330, 3400, avoid=avoid, seed=71, cell=76, hmin=9, hmax=34)
+    IK.urban_fabric(coll, root, m, -1250, 1250, 3400, 5000, avoid=avoid, seed=72, cell=90, hmin=8, hmax=30)
+    IK.urban_fabric(coll, root, m, 1250, 4200, 1330, 4200, avoid=avoid, seed=73, cell=110, hmin=7, hmax=26)
+    IK.urban_fabric(coll, root, m, -4200, -1250, 1330, 4200, avoid=avoid, seed=74, cell=110, hmin=7, hmax=26)
+    # ---------- 远景城市
+    K.backdrop(cx=0, cy=5200, span=9000, seed=19, height=220)
+
+    # ---------- 光照
+    K.world_gradient(0.72, horizon=(0.86, 0.50, 0.26), mid=(0.26, 0.36, 0.50), zenith=(0.05, 0.14, 0.38), zmax=0.30, horizon_pos=0.0, mid_pos=0.30)
+    K.sun(energy=9.2, elev=25, az=-96, color=(1.0, 0.70, 0.45), angle=0.7)
+    K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 18000000, (1.0, 0.80, 0.60), (2400, 1200))
+    K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
+    K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
+
+    K.camera((400, -2050, 430), (430, 1120, 265), lens=42)
+    K.settings(2400, 1000, samples=84, exposure=-0.14, look='AgX - High Contrast')
+    out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    print('SAVED', out, len(bpy.data.objects))
+
+main()
