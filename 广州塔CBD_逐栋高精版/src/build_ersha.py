@@ -206,4 +206,54 @@ BUILDERS['ersha_east'] = build_ersha_east
 
 
 
+def build_haixinsha():
+    coll = new_collection('Haixinsha'); root = add_root('HX_ROOT', coll)
+    grass = HM.pbr('HX_Grass', (0.17, 0.31, 0.13), rough=0.85)
+    deck = HM.pbr('HX_Deck', (0.72, 0.70, 0.64), rough=0.7)
+    white = HM.pbr('HX_White', (0.90, 0.89, 0.85), rough=0.4)
+    steel = HM.pbr('HX_Steel', (0.60, 0.62, 0.62), rough=0.3, metal=0.8)
+    glass = HM.glass('HX_Glass', (0.10, 0.16, 0.20), rough=0.05)
+    water = HM.glass('HX_Water', (0.09, 0.20, 0.25), rough=0.02)
+    seat = HM.pbr('HX_Seat', (0.30, 0.34, 0.40), rough=0.7)
+
+    # 岛体平台
+    b = Builder('HX_Island', deck); b.box(0, 0, 0, 320, 210, 4.0); b.build(coll, root)
+    gr = Builder('HX_Lawn', grass); gr.box(-100, 70, 4.0, 200, 60, 0.4); gr.build(coll, root)
+    # 看台：8 级台阶，朝南（-y）
+    st = Builder('HX_Stand', seat)
+    for k in range(8):
+        st.box(0, -20 + k * 3.4, 4.0 + k * 1.1, 180 - k * 2, 3.4, 1.1)
+    st.build(coll, root)
+    # 看台后墙与顶棚
+    w = Builder('HX_BackWall', white); w.box(0, 10, 4.0, 180, 2.0, 22); w.build(coll, root)
+    rf = Builder('HX_Roof', white); rf.box(0, -24, 26.0, 190, 26, 1.2); rf.build(coll, root)
+    # 四根帆桅 + 拉索
+    m = Builder('HX_Mast', steel)
+    c = Builder('HX_Cable', steel)
+    for i, x in enumerate((-66, -22, 22, 66)):
+        m.cylinder(x, 2, 27.2, 1.6, 34, seg=12, taper=0.35)
+        for j in range(6):
+            ang = -0.9 + j * 0.36
+            c.beam((x, 2, 60.5), (x + 22 * math.sin(ang), 2 - 20 * math.cos(ang), 27.2), 0.16, 0.16)
+    m.build(coll, root); c.build(coll, root)
+    # 前舞台与水池
+    sg = Builder('HX_Stage', white); sg.box(0, -46, 4.0, 90, 16, 3.2); sg.build(coll, root)
+    pl = Builder('HX_Pool', water); pl.box(0, -70, 4.0, 120, 30, 0.3); pl.build(coll, root)
+    pr = Builder('HX_PoolRim', deck)
+    pr.box(0, -85.6, 4.0, 124, 1.2, 1.2); pr.box(0, -54.4, 4.0, 124, 1.2, 1.2)
+    pr.box(-60.6, -70, 4.0, 1.2, 32, 1.2); pr.box(60.6, -70, 4.0, 1.2, 32, 1.2)
+    pr.build(coll, root)
+    # 观众席前沿栏板 + 灯带
+    f = Builder('HX_Front', white); f.box(0, -46.0, 4.0, 182, 1.0, 1.6); f.build(coll, root)
+    lp = Builder('HX_Lamp', HM.lit('HX_LampM', (1.0, 0.78, 0.5), strength=4.0))
+    for i in range(10):
+        lp.cylinder(-90 + i * 20, 12, 27.2, 0.2, 1.0, seg=6)
+    lp.build(coll, root)
+    return coll, root
+
+
+CFG['haixinsha'] = dict(coll='Haixinsha', seed=100, size=(1600, 900),
+                       cam=((300, -520, 200), (0, -30, 30), 44))
+BUILDERS['haixinsha'] = build_haixinsha
+
 main()
