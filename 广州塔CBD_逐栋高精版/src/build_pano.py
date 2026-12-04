@@ -127,10 +127,13 @@ def main():
     for fn, cid, loc in NEW13:
         append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 次级塔楼（沿用旧工程逐栋模型）
-    towers = [('23_广州图书馆_100m.blend', '23', (-350, 2510)),
-              ('24_广东省博物馆_48m.blend', '24', (620, 2620)),
-              ('25_广州大剧院_40m.blend', '25', (300, 2510)),
-              ('27_天河体育中心_60m.blend', '27', (0, 4161))]
+    towers = []
+    CIVIC = [('pano_library.blend', 'GZ_Library', (-350, 2510, ZT - 0.8)),
+             ('pano_museum.blend', 'GZ_Museum', (620, 2620, ZT - 0.8)),
+             ('pano_opera.blend', 'GZ_Opera', (300, 2510, ZT - 0.8)),
+             ('pano_stadium.blend', 'GZ_Stadium', (0, 4161, ZT - 0.8))]
+    for fn, cid, loc in CIVIC:
+        append_coll(os.path.join(NEW, fn), cid, loc)
     for fn, cid, loc in towers:
         append_coll(os.path.join(OLD, fn), cid, (loc[0], loc[1], ZT))
 

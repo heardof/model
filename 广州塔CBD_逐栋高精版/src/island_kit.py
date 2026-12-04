@@ -216,20 +216,33 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
     """滨江街区肌理：抖动网格 + 多材质 + 高矮错落 + 轻微转角。"""
     rnd = random.Random(seed)
     pal = [
-        HM.pbr('UF_A', (0.44, 0.42, 0.37), rough=0.70, bump=0.22, bump_scale=16, bevel=0.02,
-               color2=(0.38, 0.36, 0.32), color_scale=1.2),
-        HM.pbr('UF_B', (0.50, 0.46, 0.37), rough=0.66, bump=0.22, bump_scale=16, bevel=0.02,
-               color2=(0.56, 0.51, 0.40), color_scale=1.2),
-        HM.pbr('UF_C', (0.40, 0.20, 0.135), rough=0.64, bump=0.22, bump_scale=16, bevel=0.02,
-               color2=(0.32, 0.15, 0.10), color_scale=1.4),
-        HM.pbr('UF_D', (0.26, 0.30, 0.33), rough=0.55, bump=0.18, bump_scale=18, bevel=0.02,
-               color2=(0.20, 0.24, 0.28), color_scale=1.2),
-        HM.pbr('UF_E', (0.52, 0.48, 0.34), rough=0.68, bump=0.20, bump_scale=18, bevel=0.02,
-               color2=(0.60, 0.55, 0.40), color_scale=1.3),
-        HM.pbr('UF_F', (0.16, 0.17, 0.185), rough=0.5, bump=0.18, bump_scale=18, bevel=0.02),
+        HM.pbr('UF_A', (0.62, 0.58, 0.50), rough=0.70, bump=0.22, bump_scale=16, bevel=0.02,
+               color2=(0.54, 0.50, 0.43), color_scale=1.3),
+        HM.pbr('UF_B', (0.50, 0.26, 0.15), rough=0.66, bump=0.22, bump_scale=16, bevel=0.02,
+               color2=(0.40, 0.20, 0.11), color_scale=1.4),
+        HM.pbr('UF_C', (0.58, 0.44, 0.23), rough=0.66, bump=0.22, bump_scale=16, bevel=0.02,
+               color2=(0.50, 0.37, 0.19), color_scale=1.4),
+        HM.pbr('UF_D', (0.24, 0.33, 0.42), rough=0.55, bump=0.18, bump_scale=18, bevel=0.02,
+               color2=(0.18, 0.26, 0.34), color_scale=1.3),
+        HM.pbr('UF_E', (0.40, 0.17, 0.13), rough=0.64, bump=0.22, bump_scale=16, bevel=0.02,
+               color2=(0.32, 0.13, 0.10), color_scale=1.4),
+        HM.pbr('UF_F', (0.31, 0.34, 0.25), rough=0.70, bump=0.20, bump_scale=16, bevel=0.02,
+               color2=(0.25, 0.28, 0.20), color_scale=1.3),
+        HM.pbr('UF_G', (0.36, 0.38, 0.40), rough=0.60, bump=0.18, bump_scale=18, bevel=0.02,
+               color2=(0.29, 0.31, 0.34), color_scale=1.2),
+        HM.pbr('UF_H', (0.68, 0.62, 0.48), rough=0.68, bump=0.20, bump_scale=18, bevel=0.02,
+               color2=(0.60, 0.54, 0.41), color_scale=1.3),
+        HM.pbr('UF_I', (0.15, 0.16, 0.18), rough=0.50, bump=0.18, bump_scale=18, bevel=0.02),
+        HM.pbr('UF_J', (0.22, 0.31, 0.32), rough=0.60, bump=0.20, bump_scale=16, bevel=0.02,
+               color2=(0.17, 0.25, 0.26), color_scale=1.3),
     ]
     groups = [Builder('UF_%d' % i, pal[i]) for i in range(len(pal))]
-    trims = Builder('UF_Trim', m['cope'])
+    trim_cols = [(0.46, 0.43, 0.37), (0.33, 0.16, 0.09), (0.42, 0.32, 0.17), (0.16, 0.23, 0.30),
+                 (0.26, 0.10, 0.08), (0.20, 0.23, 0.17), (0.24, 0.26, 0.28), (0.50, 0.46, 0.35),
+                 (0.09, 0.10, 0.11), (0.15, 0.22, 0.23)]
+    trims_g = [Builder('UF_Trim_%d' % i, HM.pbr('UF_T%d' % i, trim_cols[i], rough=0.80, bevel=0.01))
+               for i in range(len(pal))]
+    roofs = [Builder('UF_Roof_%d' % i, pal[i]) for i in range(len(pal))]
     glow = Builder('UF_Win', HM.lit('UF_Glow', (1.0, 0.72, 0.44), 2.0))
     ny = int((y1 - y0) // cell); nx = int((x1 - x0) // cell)
     for i in range(nx):
@@ -247,14 +260,19 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
             if rnd.random() < 0.10:
                 h *= 1.8
             rot = rnd.uniform(-0.10, 0.10)
-            g = groups[rnd.randrange(len(pal))]
-            g.box(cx, cy, 3.2, w, d, h, rot=rot)
-            trims.box(cx, cy, 3.2 + h, w * 0.94, d * 0.94, 1.1, rot=rot)
+            k = rnd.randrange(len(pal))
+            groups[k].box(cx, cy, 3.2, w, d, h, rot=rot)
+            trims_g[k].box(cx, cy, 3.2 + h, w * 0.94, d * 0.94, 1.1, rot=rot)
+            if rnd.random() < 0.45:
+                roofs[rnd.randrange(len(pal))].box(cx, cy, 3.2 + h + 1.7, w * 0.82, d * 0.82, 2.4, rot=rot)
             if rnd.random() < 0.55:
                 for k in range(int(h // 9)):
                     if rnd.random() < 0.3:
                         glow.box(cx, cy - d / 2 - 0.15, 3.2 + 4 + k * 9, w * 0.55, 0.3, 2.6, rot=rot)
     for g in groups:
         g.build(coll, root)
-    trims.build(coll, root)
+    for t in trims_g:
+        t.build(coll, root)
+    for r in roofs:
+        r.build(coll, root)
     glow.build(coll, root)

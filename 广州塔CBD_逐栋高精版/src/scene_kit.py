@@ -48,7 +48,11 @@ def ground(size=4000, color=(0.045, 0.050, 0.042), z=-0.6):
 def backdrop(cx=0, cy=900, span=2600, seed=3, height=140):
     """远景城市剪影，避免背景空。"""
     rr = random.Random(seed)
-    m = HM.pbr('Kit_City', (0.175, 0.180, 0.195), rough=0.9, metal=0.0, bevel=0.0)
+    mpal = [HM.pbr('Kit_City', (0.175, 0.180, 0.195), rough=0.9, metal=0.0, bevel=0.0),
+            HM.pbr('Kit_CityB', (0.30, 0.26, 0.22), rough=0.9, metal=0.0, bevel=0.0),
+            HM.pbr('Kit_CityC', (0.24, 0.27, 0.30), rough=0.9, metal=0.0, bevel=0.0),
+            HM.pbr('Kit_CityD', (0.36, 0.30, 0.22), rough=0.9, metal=0.0, bevel=0.0),
+            HM.pbr('Kit_CityE', (0.28, 0.22, 0.19), rough=0.9, metal=0.0, bevel=0.0)]
     glow = HM.lit('Kit_CityGlow', (1.0, 0.74, 0.46), 1.4)
     verts = []; faces = []; gverts = []; gfaces = []
     import bmesh
@@ -58,7 +62,7 @@ def backdrop(cx=0, cy=900, span=2600, seed=3, height=140):
         w = rr.uniform(30, 80); d = rr.uniform(30, 80)
         h = rr.uniform(30, height)
         bpy.ops.mesh.primitive_cube_add(size=1, location=(x, y, h / 2 - 0.5))
-        o = bpy.context.active_object; o.scale = (w, d, h); o.data.materials.append(m)
+        o = bpy.context.active_object; o.scale = (w, d, h); o.data.materials.append(mpal[rr.randrange(len(mpal))])
         o.name = 'BD%02d' % i
         for k in range(3, int(h // 8)):
             if rr.random() < 0.18:
