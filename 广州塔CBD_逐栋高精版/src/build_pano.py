@@ -155,11 +155,11 @@ def main():
     place(lib_set.apartment, 1700, 680)
 
     # ---------- 海珠侧（广州塔这边）新建街区
-    SOUTH = [('pano_mediaport.blend', 'Media_Port', (-880, -400, ZT)),
-             ('pano_polysky.blend', 'Poly_Skyline', (900, -440, ZT)),
-             ('pano_dijing.blend', 'Dijing', (980, -980, ZT)),
+    SOUTH = [('pano_mediaport.blend', 'Media_Port', (-1180, -280, ZT)),
+             ('pano_polysky.blend', 'Poly_Skyline', (1560, -760, ZT)),
+             ('pano_dijing.blend', 'Dijing', (900, -780, ZT)),
              ('pano_towerplaza.blend', 'Tower_Plaza', (0, -200, ZT)),
-             ('pano_partypier.blend', 'Party_Pier', (-1010, -640, ZT))]
+             ('pano_partypier.blend', 'Party_Pier', (-900, -560, ZT))]
     for fn, cid, loc in SOUTH:
         append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 南岸街区肌理（广州塔这一侧）
@@ -169,7 +169,7 @@ def main():
         b = Builder('SS_AsphaltA', m['road']); b.box(sx, -900, ZT + 0.03, 22, 1700, 0.10); b.build(coll, root)
     for sy in SSY:
         b = Builder('SS_AsphaltB', m['road']); b.box(0, sy, ZT + 0.03, 2700, 22, 0.10); b.build(coll, root)
-    sav = [(-940, -460), (960, -500), (980, -1040), (-1010, -700), (0, -260)]
+    sav = [(-1240, -340), (1600, -820), (900, -840), (-900, -620), (0, -260)]
     savoid = [(x - 140, x + 140, y - 140, y + 140) for x, y in sav]
     IK.urban_fabric(coll, root, m, -2200, 2200, -1600, -140, avoid=savoid, seed=81, cell=84,
                     hmin=9, hmax=40, streets_x=SSX, streets_y=SSY)

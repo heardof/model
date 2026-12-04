@@ -59,57 +59,139 @@ def slab_bands(coll, root, name, m, w, d, h, fh=3.15, band=1.1, z0=0.0):
     r.build(coll, root)
 
 
+def ell(w, d, n=28):
+    return [(w / 2 * math.cos(2 * math.pi * i / n), d / 2 * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+
+def glass_rib_block(coll, root, name, cx, cy, w, d, h, rib_mat, glass_mat, corner=1):
+    """白肋幕墙 + 一角整块绿玻璃体（媒体港的典型立面）。"""
+    base = Builder(name + '_Base', rib_mat)
+    base.box(cx, cy, 0, w, d, h)
+    base.build(coll, root)
+    gb = Builder(name + '_Glass', glass_mat)
+    gw = min(w, d) * 0.52
+    gx = cx + corner * (w / 2 - gw / 2 + 0.4)
+    gy = cy - d / 2 - 0.3
+    gb.box(gx, gy, 0.6, gw, 2.2, h - 1.2)
+    gb.build(coll, root)
+    # 竖肋
+    rb = Builder(name + '_Rib', rib_mat)
+    for i in range(int(w / 2.6)):
+        rb.box(cx - w / 2 + 1.3 + i * 2.6, cy - d / 2 - 0.35, 0, 0.55, 1.1, h)
+    for i in range(int(d / 2.6)):
+        rb.box(cx - w / 2 - 0.35, cy - d / 2 + 1.3 + i * 2.6, 0, 1.1, 0.55, h)
+    rb.build(coll, root)
+    # 顶部檐口与设备
+    cp = Builder(name + '_Cap', rib_mat)
+    cp.box(cx, cy, h, w + 1.2, d + 1.2, 1.6)
+    cp.build(coll, root)
+
+
 def build_mediaport():
     coll = new_collection('Media_Port'); root = add_root('Media_Port_ROOT', coll)
-    m = C.M('GMP', glass=(0.070, 0.095, 0.115), metal=(0.82, 0.84, 0.85),
-            stone=(0.50, 0.50, 0.48), spandrel=(0.40, 0.43, 0.46))
-    for i, dx in enumerate((-62, 62)):
-        def _mk(i=i):
-            C.tower(coll, root, 'GMP%d' % i, m,
-                tiers=[dict(z0=14, z1=55, w0=30, d0=26, w1=28, d1=24, ch=3),
-                       dict(z0=55, z1=92, w0=28, d0=24, w1=26, d1=22, ch=3),
-                       dict(z0=92, z1=108, w0=26, d0=22, w1=24, d1=20, ch=2)],
-                floor_h=4.0, podium=None, crown=dict(type='fins', h=2.0, z_from=96), plaza=False)
-        shifted(_mk, dx, 0)
-    # 连接体：门式桁架 + 裙房
-    b = Builder('GMP_Podium', C.M('GMPP', stone=(0.52, 0.52, 0.50), glass=(0.08, 0.10, 0.12))['stone'])
-    b.box(0, 0, 0, 168, 56, 24)
-    b.build(coll, root)
-    b = Builder('GMP_Canopy', HM.pbr('GMP_Can', (0.72, 0.74, 0.74), rough=0.4, metal=0.3))
-    b.box(0, -30, 24.6, 172, 10, 1.0)
-    b.build(coll, root)
+    rib = HM.pbr('GMP_Rib', (0.80, 0.81, 0.79), rough=0.45, bump=0.10)
+    gl = HM.glass('GMP_Glass', (0.18, 0.34, 0.24), rough=0.04)
+    stone = HM.pbr('GMP_Stone', (0.60, 0.60, 0.57), rough=0.5)
+    # 东西两栋（约 60 m，横向板式，中间低连接体）
+    glass_rib_block(coll, root, 'GMP_E', -58, 0, 78, 40, 58, rib, gl, corner=-1)
+    glass_rib_block(coll, root, 'GMP_W', 58, 0, 78, 40, 58, rib, gl, corner=1)
+    b = Builder('GMP_Link', stone); b.box(0, 6, 0, 44, 30, 34); b.build(coll, root)
+    b = Builder('GMP_Canopy', rib); b.box(0, -24, 7, 214, 10, 1.0); b.build(coll, root)
+    b = Builder('GMP_Plaza', stone); b.box(0, -30, 0, 230, 26, 1.0); b.build(coll, root)
     return coll, root
 
 
 def build_polysky():
     coll = new_collection('Poly_Skyline'); root = add_root('Poly_Skyline_ROOT', coll)
-    m = C.M('PS', glass=(0.085, 0.125, 0.135), metal=(0.78, 0.76, 0.70),
-            stone=(0.46, 0.44, 0.40), spandrel=(0.44, 0.46, 0.46))
-    for i, dx in enumerate((-78, 78)):
-        def _mk(i=i):
-            C.tower(coll, root, 'PS%d' % i, m,
-                tiers=[dict(z0=16, z1=95, w0=38, d0=32, w1=34, d1=29, ch=3),
-                       dict(z0=95, z1=135, w0=34, d0=29, w1=31, d1=27, ch=3),
-                       dict(z0=135, z1=152, w0=31, d0=27, w1=29, d1=25, ch=2)],
-                floor_h=4.1, podium=None, crown=dict(type='spire', h=1.2, spires=(0.0,), sh=6.0), plaza=False)
+    glass = HM.glass('PS_Glass', (0.10, 0.20, 0.24), rough=0.05)
+    band = HM.pbr('PS_Band', (0.72, 0.75, 0.74), rough=0.35, metal=0.35)
+    stone = HM.pbr('PS_Stone', (0.60, 0.60, 0.56), rough=0.5)
+    for i, (dx, H) in enumerate(((-95, 311), (95, 246))):
+        def _mk(i=i, H=H):
+            W, D, W1, D1 = 46, 60, 33, 43
+            z1 = H - 36
+            gb = Builder('PS%d_G' % i, glass)
+            gb.tapered(ell(W, D), ell(W1, D1), 0, z1, cap=False)
+            gb.build(coll, root)
+            bb = Builder('PS%d_B' % i, band)
+            n = int(z1 / 4.2)
+            for k in range(n + 1):
+                t = k / n
+                bb.profile_band(ell(W + (W1 - W) * t, D + (D1 - D) * t), z1 * t, thick=0.30, height=0.50)
+            bb.build(coll, root)
+            cb = Builder('PS%d_Crown' % i, band)
+            cb.tapered(ell(W1, D1), ell(W1 * 0.90, D1 * 0.90), z1, H, cap=True)
+            cb.build(coll, root)
+            ey = Builder('PS%d_Eye' % i, glass)
+            ey.box(0, -D1 * 0.44, z1 + 8, W1 * 0.46, 0.4, 20)
+            ey.box(0, D1 * 0.44, z1 + 8, W1 * 0.46, 0.4, 20)
+            ey.build(coll, root)
+            bs = Builder('PS%d_Base' % i, stone)
+            bs.box(0, 0, 0, W + 14, D + 14, 8)
+            bs.build(coll, root)
         shifted(_mk, dx, 0)
-    b = Builder('PS_Podium', C.M('PSP', stone=(0.56, 0.54, 0.49), glass=(0.08, 0.11, 0.12))['stone'])
-    b.box(0, 8, 0, 200, 66, 26)
-    b.build(coll, root)
+    b = Builder('PS_Podium', stone); b.box(0, 20, 0, 250, 70, 16); b.build(coll, root)
+    b = Builder('PS_Canopy', band); b.box(0, -16, 16, 258, 8, 1.0); b.build(coll, root)
     return coll, root
 
 
 def build_dijing():
     coll = new_collection('Dijing'); root = add_root('Dijing_ROOT', coll)
-    m = dict(wall=HM.pbr('DJ_W', (0.56, 0.50, 0.41), rough=0.7, bump=0.12, bevel=0.02),
-             balc=HM.pbr('DJ_B', (0.70, 0.64, 0.54), rough=0.6, bevel=0.02),
-             glass=HM.glass('DJ_G', (0.10, 0.17, 0.20), rough=0.08))
-    for i in range(6):
-        x = -520 + i * 190
-        y = -40 + (i % 2) * 70
-        def _mk(i=i):
-            slab_bands(coll, root, 'DJ%d' % i, m, 96, 20, 108 + (i % 3) * 8)
-        shifted(_mk, x, y)
+    wall = HM.pbr('DJ_W', (0.62, 0.56, 0.46), rough=0.65, bump=0.12)
+    white = HM.pbr('DJ_P', (0.82, 0.79, 0.71), rough=0.5)
+    glass = HM.glass('DJ_G', (0.09, 0.22, 0.20), rough=0.06)
+    roofm = HM.pbr('DJ_R', (0.45, 0.40, 0.33), rough=0.6)
+    # 6 栋：三排两列，art-deco 塔身 + 阶梯冠 + 小穹顶
+    pos = [(-150, 40), (0, 40), (150, 40), (-150, -70), (0, -70), (150, -70)]
+    for i, (x, y) in enumerate(pos):
+        h = 104 + (i % 2) * 12
+        b = Builder('DJ%d_W' % i, wall); b.box(x, y, 0, 30, 26, h); b.build(coll, root)
+        p = Builder('DJ%d_P' % i, white)
+        for k in range(-3, 4):
+            p.box(x + k * 4.6, y - 13.4, 0, 1.5, 1.6, h)
+            p.box(x + k * 4.6, y + 13.4, 0, 1.5, 1.6, h)
+        p.box(x - 15.4, y, 0, 1.6, 26, h)
+        p.box(x + 15.4, y, 0, 1.6, 26, h)
+        p.build(coll, root)
+        g = Builder('DJ%d_G' % i, glass)
+        for k in range(3):
+            g.box(x - 10 + k * 10, y - 12.2, 1, 6.4, 0.5, h - 8)
+        g.build(coll, root)
+        # 阶梯冠
+        cr = Builder('DJ%d_C' % i, white)
+        cr.box(x, y, h, 26, 22, 5)
+        cr.box(x, y, h + 5, 20, 17, 4)
+        cr.box(x, y, h + 9, 13, 11, 3)
+        cr.build(coll, root)
+        # 小穹顶
+        dm = Builder('DJ%d_D' % i, roofm)
+        dm.cylinder(x, y, h + 12, 3.6, 4.2, seg=16, taper=0.55)
+        dm.cylinder(x, y, h + 16.2, 2.0, 2.0, seg=12, taper=0.2)
+        dm.cylinder(x, y, h + 18.2, 0.35, 3.2, seg=8, taper=1.0)
+        dm.build(coll, root)
+    # 入口拱廊 + 中央穹顶
+    arc = Builder('DJ_Arcade', wall)
+    arc.box(0, -150, 0, 210, 30, 26)
+    arc.build(coll, root)
+    aw = Builder('DJ_ArcadeW', white)
+    ar = Builder('DJ_ArcadeDark', glass)
+    for k in range(8):
+        ar.box(-84 + k * 24, -166, 4, 14, 0.6, 18)
+    ar.build(coll, root)
+    for k in range(9):
+        aw.box(-96 + k * 24, -166, 0, 3.0, 3.0, 26)
+    aw.box(0, -166, 24, 210, 6, 2)
+    aw.build(coll, root)
+    dome = Builder('DJ_Dome', roofm)
+    for k, (r, zz) in enumerate(((20, 26), (19.4, 30), (17.4, 34.5), (14.2, 38.5), (9.6, 42), (4.6, 44.6))):
+        dome.cylinder(0, -150, zz, r, 4.6 if k < 3 else 3.2, seg=24, taper=0.88)
+    dome.cylinder(0, -150, 45, 1.2, 4.0, seg=8, taper=1.0)
+    dome.build(coll, root)
+    # 前广场水池与台阶
+    w = Builder('DJ_Water', HM.pbr('DJ_Wt', (0.10, 0.18, 0.20), rough=0.08))
+    w.cylinder(0, -260, 0.06, 46, 0.2, seg=36, taper=1.0)
+    w.build(coll, root)
+    st = Builder('DJ_Step', white); st.box(0, -215, 0, 120, 14, 1.6); st.build(coll, root)
     return coll, root
 
 
