@@ -13,6 +13,78 @@ key = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'pazhou'
 PANO = os.environ.get('CBD_PANO') == '1'
 
 
+def octp(r, seg=8, rot=math.pi / 8):
+    return [(r * math.cos(2 * math.pi * i / seg + rot), r * math.sin(2 * math.pi * i / seg + rot)) for i in range(seg)]
+
+
+def build_pazhoupark():
+    coll = new_collection('Pazhou_Park'); root = add_root('PPK_ROOT', coll)
+    white = HM.pbr('PPK_White', (0.84, 0.82, 0.76), rough=0.55, bump=0.15)
+    eave = HM.pbr('PPK_Eave', (0.30, 0.15, 0.10), rough=0.6)
+    col = HM.pbr('PPK_Col', (0.47, 0.12, 0.09), rough=0.5)
+    stone = HM.pbr('PPK_Stone', (0.44, 0.42, 0.37), rough=0.7)
+    dark = HM.pbr('PPK_Dark', (0.10, 0.09, 0.08), rough=0.85)
+    gold = HM.pbr('PPK_Gold', (0.62, 0.46, 0.16), rough=0.35, metal=0.7)
+    grass = HM.pbr('PPK_Grass', (0.10, 0.23, 0.09), rough=0.8)
+    water = HM.pbr('PPK_Water', (0.045, 0.10, 0.135), rough=0.06, metal=0.3)
+    # 琶洲塔：八角七级，高 48 m
+    b = Builder('PPK_Base', stone)
+    b.tapered(octp(6.8), octp(6.8), 0, 0.5, cap=True)
+    b.tapered(octp(6.8), octp(6.2), 0.5, 1.0, cap=True)
+    b.build(coll, root)
+    z, n = 1.0, 7
+    r0, r1 = 5.4, 3.6
+    for i in range(n):
+        t = i / (n - 1)
+        r = r0 + (r1 - r0) * t
+        h = 4.4
+        tb = Builder('PPK_B%d' % i, white)
+        tb.tapered(octp(r), octp(r * 0.95), z, z + h, cap=True); tb.build(coll, root)
+        cb = Builder('PPK_C%d' % i, col)
+        for (px, py) in octp(r * 0.96, 8):
+            cb.box(px, py, z, 0.45, 0.45, h)
+        cb.build(coll, root)
+        nb = Builder('PPK_N%d' % i, dark)
+        for j in range(8):
+            a = 2 * math.pi * j / 8 + math.pi / 8
+            px, py = r * 0.97 * math.cos(a), r * 0.97 * math.sin(a)
+            nb.box(px, py, z + 1.0, 1.1 if j % 2 == 0 else 0.8, 0.28, h * 0.45, rot=a + math.pi / 2)
+        nb.build(coll, root)
+        eb = Builder('PPK_E%d' % i, eave)
+        eb.tapered(octp(r + 2.1), octp(r + 0.2), z + h, z + h + 0.5, cap=True)
+        eb.tapered(octp(r + 1.5), octp(r + 0.2), z + h + 0.5, z + h + 0.95, cap=True)
+        eb.build(coll, root)
+        pb = Builder('PPK_P%d' % i, stone)
+        C.ring_wall(pb, r + 0.1, r + 0.1, r + 0.1, r + 0.1, z + h + 0.95, z + h + 1.3, seg=8)
+        pb.build(coll, root)
+        z += h + 0.95
+    sp = Builder('PPK_Spire', eave)
+    sp.tapered(octp(3.4), octp(0.12), z, z + 6.0, cap=True); sp.build(coll, root)
+    sb = Builder('PPK_Sha', gold)
+    for k in range(4):
+        sb.cylinder(0, 0, z + 6.0 + k * 0.5, 0.9 - k * 0.15, 0.12, seg=16)
+    sb.cylinder(0, 0, z + 6.0 + 2.4, 0.26, 1.4, seg=16, taper=0.4)
+    sb.build(coll, root)
+    # 会展公园：草坪 + 湖 + 步道 + 树阵 + 坐凳
+    gb = Builder('PPK_Lawn', grass)
+    gb.box(0, -80, 0.02, 900, 520, 0.12)
+    gb.build(coll, root)
+    w = Builder('PPK_Lake', water)
+    w.tapered(C.ellipse_prof(120, 60, 48, 260, -80), C.ellipse_prof(120, 60, 48, 260, -80), 0, 0.3, cap=True)
+    w.build(coll, root)
+    pv = Builder('PPK_Path', stone)
+    pv.box(0, -300, 0.05, 900, 10, 0.10)
+    pv.box(-260, -80, 0.05, 10, 380, 0.10)
+    pv.build(coll, root)
+    tr = Builder('PPK_Tree', grass)
+    for i in range(30):
+        tr.cylinder(-420 + i * 28, -300, 0, 1.4, 9 + (i % 3) * 2, seg=7, taper=0.3)
+    for i in range(16):
+        tr.cylinder(-300, -240 + i * 30, 0, 1.2, 8 + (i % 2) * 2, seg=7, taper=0.3)
+    tr.build(coll, root)
+    return coll, root
+
+
 def build_pazhou():
     coll = new_collection('Pazhou_Expo'); root = add_root('PZ_ROOT', coll)
     white = HM.pbr('PZ_White', (0.86, 0.86, 0.84), rough=0.42, metal=0.25)
@@ -118,7 +190,7 @@ def build_pazhou():
 
 def main():
     reset_scene()
-    coll, root = build_pazhou()
+    coll, root = build_pazhoupark() if key == 'pazhoupark' else build_pazhou()
     K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
                      zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
     K.sun(energy=8.6, elev=23, az=-56, color=(1.0, 0.72, 0.48), angle=0.8)
@@ -127,9 +199,13 @@ def main():
     K.area('Rim', (90, 280, 140), (0, 20, 90), 1400000, (1.0, 0.55, 0.35), (110, 80))
     K.ground(12000, (0.055, 0.075, 0.042))
     K.backdrop(cx=0, cy=-3800, span=9000, seed=37, height=90)
-    K.camera((720, -820, 160), (0, 40, 40), 40)
-    K.settings(2000, 900, samples=72, exposure=-0.24, look='AgX - Medium High Contrast')
-    out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + 'pazhou.blend')
+    if key == 'pazhoupark':
+        K.camera((170, -300, 66), (0, 0, 30), 55)
+        K.settings(1000, 1400, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
+    else:
+        K.camera((720, -820, 160), (0, 40, 40), 40)
+        K.settings(2000, 900, samples=72, exposure=-0.24, look='AgX - Medium High Contrast')
+    out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + key + '.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('SAVED', out, len(bpy.data.objects))
 
