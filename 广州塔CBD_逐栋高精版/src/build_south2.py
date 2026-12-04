@@ -20,6 +20,8 @@ CFG = {
                  cam=((300, -430, 95), (0, 0, 18), 50)),
  'southinfra': dict(coll='South_Infra', seed=93, size=(1000, 1400),
                     cam=((560, -1040, 230), (40, -380, 10), 45)),
+ 'southroad': dict(coll='South_Roads', seed=94, size=(2000, 900),
+                   cam=((650, -1250, 330), (0, -300, 8), 38)),
 }
 
 
@@ -290,7 +292,64 @@ def build_southinfra():
     return coll, root
 
 
-BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra)
+def build_southroad():
+    coll = new_collection('South_Roads'); root = add_root('SR_ROOT', coll)
+    asphalt = HM.pbr('SR_Asphalt', (0.13, 0.13, 0.13), rough=0.6, bump=0.2, bump_scale=8)
+    line = HM.pbr('SR_Line', (0.82, 0.82, 0.78), rough=0.5)
+    kerb = HM.pbr('SR_Kerb', (0.66, 0.64, 0.58), rough=0.6)
+    grass = HM.pbr('SR_Grass', (0.10, 0.22, 0.09), rough=0.8)
+    steel = HM.pbr('SR_Steel', (0.42, 0.44, 0.44), rough=0.4, metal=0.6)
+    litm = HM.lit('SR_Lamp', (1.0, 0.74, 0.42), strength=5.0)
+
+    # 阅江路：东西向主干道（双向 8 车道 + 6m 中央绿化带）
+    X0, X1, Y = -2200, 2200, -150
+    b = Builder('SR_Main', asphalt); b.box((X0 + X1) / 2, Y, 0.02, X1 - X0, 34, 0.12); b.build(coll, root)
+    md = Builder('SR_Median', grass); md.box(0, Y, 0.10, X1 - X0, 6, 0.35); md.build(coll, root)
+    kb = Builder('SR_Kerb', kerb)
+    for sgn in (-1, 1):
+        kb.box(0, Y + sgn * 19, 0.10, X1 - X0, 2.6, 0.30)
+    kb.build(coll, root)
+    # 车道分隔线
+    ln = Builder('SR_L', line)
+    for sgn in (-1, 1):
+        for k in (7, 14):
+            ln.box(0, Y + sgn * k, 0.14, X1 - X0, 0.16, 0.02)
+    ln.build(coll, root)
+    # 中央绿化带乔木 + 路灯
+    tr = Builder('SR_Tree', grass)
+    lp = Builder('SR_Lamp', litm)
+    st = Builder('SR_Pole', steel)
+    n = 170
+    for i in range(n):
+        x = X0 + 40 + i * ((X1 - X0 - 80) / (n - 1))
+        tr.cylinder(x, Y, 0.35, 1.9, 10.5 + (i % 3) * 1.8, seg=8, taper=0.35)
+        if i % 4 == 0:
+            for sgn in (-1, 1):
+                st.cylinder(x, Y + sgn * 20.5, 0, 0.16, 8.2, seg=8)
+                st.box(x, Y + sgn * 21.2, 8.2, 0.45, 1.6, 0.20)
+            lp.cylinder(x, Y - 20.5, 8.4, 0.32, 0.24, seg=8)
+            lp.cylinder(x, Y + 20.5, 8.4, 0.32, 0.24, seg=8)
+    tr.build(coll, root); lp.build(coll, root); st.build(coll, root)
+    # 两侧人行道
+    sw = Builder('SR_Walk', kerb)
+    for sgn in (-1, 1):
+        sw.box(0, Y + sgn * 24.0, 0.02, X1 - X0, 6.0, 0.20)
+    sw.build(coll, root)
+    # 艺苑路（南北向，接赤岗塔与塔南广场）
+    ns = Builder('SR_NS', asphalt); ns.box(430, -700, 0.03, 28, 1200, 0.12); ns.build(coll, root)
+    ns2 = Builder('SR_NS2', asphalt); ns2.box(-520, -700, 0.03, 24, 1200, 0.12); ns2.build(coll, root)
+    # 公交站（阅江路南侧两处）
+    for bx in (-700, 900):
+        sh = Builder('SR_Stop', steel)
+        sh.box(bx, Y - 26, 0, 26, 4, 4.2)
+        sh.build(coll, root)
+        rp = Builder('SR_StopRoof', kerb)
+        rp.box(bx, Y - 26, 4.2, 30, 8, 0.3)
+        rp.build(coll, root)
+    return coll, root
+
+
+BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra, southroad=build_southroad)
 
 
 def main():

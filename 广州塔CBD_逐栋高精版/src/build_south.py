@@ -121,13 +121,34 @@ def build_polysky():
                 t = k / n
                 bb.profile_band(ell(W + (W1 - W) * t, D + (D1 - D) * t), z1 * t, thick=0.30, height=0.50)
             bb.build(coll, root)
+            # 通高竖向白色肋（48 道，随椭圆收分）
+            fb = Builder('PS%d_Fin' % i, band)
+            for k in range(48):
+                a = 2 * math.pi * k / 48
+                x0, y0 = W / 2 * math.cos(a), D / 2 * math.sin(a)
+                x1, y1 = W1 / 2 * math.cos(a), D1 / 2 * math.sin(a)
+                fb.beam((x0, y0, 0.5), (x1, y1, z1), w=0.34, h=0.34)
+            fb.build(coll, root)
             cb = Builder('PS%d_Crown' % i, band)
             cb.tapered(ell(W1, D1), ell(W1 * 0.90, D1 * 0.90), z1, H, cap=True)
             cb.build(coll, root)
-            ey = Builder('PS%d_Eye' % i, glass)
-            ey.box(0, -D1 * 0.44, z1 + 8, W1 * 0.46, 0.4, 20)
-            ey.box(0, D1 * 0.44, z1 + 8, W1 * 0.46, 0.4, 20)
-            ey.build(coll, root)
+            # 琶洲眼：正反两面椭圆开口（深色玻璃盘 + 白色眉环）
+            for sgn in (-1, 1):
+                ey = Builder('PS%d_Eye%d' % (i, sgn), glass)
+                ey.tapered(ell(13.2, 15.5), ell(13.2, 15.5), 0, 0.45, cap=True)
+                ob = ey.build(coll, root)
+                ob.rotation_euler = (math.pi / 2, 0, 0)
+                ob.location = (0, sgn * D1 * 0.43, H - 15.5)
+                br = Builder('PS%d_Brow%d' % (i, sgn), band)
+                br.tapered(ell(16.0, 18.4), ell(16.0, 18.4), 0, 0.30, cap=True)
+                ob2 = br.build(coll, root)
+                ob2.rotation_euler = (math.pi / 2, 0, 0)
+                ob2.location = (0, sgn * (D1 * 0.43 - 0.12), H - 15.5)
+                hl = Builder('PS%d_Hole%d' % (i, sgn), glass)
+                hl.tapered(ell(12.6, 14.9), ell(12.6, 14.9), 0, 0.6, cap=True)
+                ob3 = hl.build(coll, root)
+                ob3.rotation_euler = (math.pi / 2, 0, 0)
+                ob3.location = (0, sgn * (D1 * 0.43 + 0.08), H - 15.5)
             bs = Builder('PS%d_Base' % i, stone)
             bs.box(0, 0, 0, W + 14, D + 14, 8)
             bs.build(coll, root)
