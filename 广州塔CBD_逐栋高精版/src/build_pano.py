@@ -111,9 +111,23 @@ def main():
             ('pano_kh.blend', 'Kaihua_Intl', (-800, 2961, ZT))]
     for fn, cid, loc in NEW8:
         append_coll(os.path.join(NEW, fn), cid, loc)
+    NEW13 = [('pano_kwg.blend', 'KWG_Intl', (-250, 2711, ZT)),
+             ('pano_cki.blend', 'CKI_Fin', (250, 3061, ZT)),
+             ('pano_ritz.blend', 'Ritz_Carlton', (-700, 2761, ZT)),
+             ('pano_westin.blend', 'Westin', (400, 3461, ZT)),
+             ('pano_wht.blend', 'W_Hotel', (650, 3161, ZT)),
+             ('pano_ksc.blend', 'KSC_Plaza', (-550, 3461, ZT)),
+             ('pano_pli.blend', 'Poly_Intl', (900, 3661, ZT)),
+             ('pano_met.blend', 'Metro_Plaza', (-800, 3661, ZT)),
+             ('pano_sin.blend', 'Sinopec', (-950, 2861, ZT)),
+             ('pano_yth.blend', 'Youth_Palace', (-500, 2911, ZT)),
+             ('pano_tkw.blend', 'TKW_West', (850, 2361, ZT)),
+             ('pano_gts.blend', 'GTD_Spring', (-350, 3061, ZT)),
+             ('pano_zji.blend', 'ZJI_Tower', (-900, 2161, ZT))]
+    for fn, cid, loc in NEW13:
+        append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 次级塔楼（沿用旧工程逐栋模型）
-    towers = [('05c_富力中心_243m.blend', '05c', (-600, 1961)),
-              ('23_广州图书馆_100m.blend', '23', (-350, 2510)),
+    towers = [('23_广州图书馆_100m.blend', '23', (-350, 2510)),
               ('24_广东省博物馆_48m.blend', '24', (620, 2620)),
               ('25_广州大剧院_40m.blend', '25', (300, 2510)),
               ('27_天河体育中心_60m.blend', '27', (0, 4161))]
@@ -152,7 +166,9 @@ def main():
     # ---------- 珠江新城街区肌理（填补塔楼之间的空地）
     tw = [(-92,1916),(167,1909),(-350,2161),(500,2111),(-600,1961),(650,2411),
           (-650,2921),(-300,2461),(300,2761),(-500,2261),(-250,2561),(800,2761),
-          (-800,2961),(-350,2510),(620,2620),(300,2510),(0,4161),(29,4604)]
+          (-800,2961),(-350,2510),(620,2620),(300,2510),(0,4161),(29,4604),
+          (-250,2711),(250,3061),(-700,2761),(400,3461),(650,3161),(-550,3461),
+          (900,3661),(-800,3661),(-950,2861),(-500,2911),(850,2361),(-350,3061),(-900,2161)]
     avoid = [(x - 75, x + 75, y - 75, y + 75) for x, y in tw]
     IK.urban_fabric(coll, root, m, -1250, 1250, 1330, 3400, avoid=avoid, seed=71, cell=76, hmin=9, hmax=34)
     IK.urban_fabric(coll, root, m, -1250, 1250, 3400, 5000, avoid=avoid, seed=72, cell=90, hmin=8, hmax=30)
