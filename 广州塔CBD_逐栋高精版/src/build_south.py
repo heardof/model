@@ -24,6 +24,8 @@ CFG = {
                     cam=((300, -560, 90), (0, 0, 30), 48)),
  'partypier': dict(coll='Party_Pier', seed=75, size=(1400, 933),
                    cam=((330, -620, 90), (0, 0, 26), 45)),
+ 'chigang': dict(coll='Chigang_Pagoda', seed=76, size=(1000, 1400),
+                 cam=((120, -250, 46), (0, 0, 30), 52)),
 }
 
 
@@ -195,24 +197,96 @@ def build_dijing():
     return coll, root
 
 
+def oct_prof(r, seg=8, rot=math.pi / 8):
+    return [(r * math.cos(2 * math.pi * i / seg + rot), r * math.sin(2 * math.pi * i / seg + rot))
+            for i in range(seg)]
+
+
 def build_towerplaza():
     coll = new_collection('Tower_Plaza'); root = add_root('TP_ROOT', coll)
-    stone = HM.pbr('TP_Stone', (0.62, 0.58, 0.50), rough=0.55, bump=0.1)
-    glass = HM.glass('TP_G', (0.10, 0.14, 0.16), rough=0.06)
-    white = HM.pbr('TP_W', (0.86, 0.86, 0.83), rough=0.35)
-    # 三层退台商业体
-    for i, (w, d, z0, z1) in enumerate(((190, 120, 0, 9), (164, 100, 9, 16), (132, 82, 16, 24))):
-        b = Builder('TP_B%d' % i, stone); b.box(0, -10, z0, w, d, z1 - z0); b.build(coll, root)
-        b = Builder('TP_G%d' % i, glass); b.box(0, -10 - d / 2 - 0.1, z0 + 0.8, w - 8, 0.12, z1 - z0 - 2.4); b.build(coll, root)
-        b = Builder('TP_C%d' % i, white); b.box(0, -10, z1, w - 2, d - 2, 0.6); b.build(coll, root)
-    # 天窗 + 屋顶设备
-    b = Builder('TP_Sky', HM.glass('TP_SkyG', (0.20, 0.28, 0.30), rough=0.05))
-    b.box(0, -30, 24.8, 70, 40, 1.2); b.build(coll, root)
-    for i in range(6):
-        b = Builder('TP_EQ%d' % i, HM.pbr('TP_EQ', (0.55, 0.55, 0.53), rough=0.6))
-        b.box(-50 + i * 20, -20, 26.5, 8, 6, 3.0); b.build(coll, root)
-    # 面向广州塔的入口台阶
-    b = Builder('TP_Step', stone); b.box(0, 52, 0.9, 60, 10, 1.8); b.build(coll, root)
+    white = HM.pbr('TP_White', (0.87, 0.86, 0.82), rough=0.38)
+    glass = HM.glass('TP_Glass', (0.10, 0.14, 0.16), rough=0.06)
+    stone = HM.pbr('TP_Stone', (0.66, 0.62, 0.54), rough=0.55)
+    deck = HM.pbr('TP_Deck', (0.72, 0.70, 0.64), rough=0.6)
+    green = HM.pbr('TP_Green', (0.10, 0.24, 0.08), rough=0.75)
+
+    def bowl(cx, cy, rx, ry, name, band=30):
+        def _mk():
+            b = Builder(name + '_Shell', white)
+            # 外墙（微收分）
+            C.ring_wall(b, rx, ry, rx - 2, ry - 1.5, 0, 12.5, seg=72)
+            # 屋面：外沿到内沿缓坡
+            C.ring_wall(b, rx - 2, ry - 1.5, rx - band, ry - band, 12.5, 10.5, seg=72)
+            # 内壁竖直落到下沉广场
+            C.ring_wall(b, rx - band, ry - band, rx - band, ry - band, 10.5, 0, seg=72)
+            b.build(coll, root)
+            # 屋面上环形玻璃天窗带
+            g = Builder(name + '_G', glass)
+            C.ring_wall(g, rx - band - 6, ry - band - 5, rx - band - 6, ry - band - 5, 10.55, 10.45, seg=72)
+            g.build(coll, root)
+            # 下沉广场铺地
+            d = Builder(name + '_P', deck)
+            d.tapered(C.ellipse_prof(rx - band - 1, ry - band - 1, 64), C.ellipse_prof(rx - band - 1, ry - band - 1, 64), 0.0, 0.8, cap=True)
+            d.build(coll, root)
+            # 屋面栏杆
+            rb = Builder(name + '_R', stone)
+            C.ring_wall(rb, rx - 2, ry - 1.5, rx - 2, ry - 1.5, 12.5, 13.4, seg=72)
+            rb.build(coll, root)
+            # 屋面绿植
+            tb = Builder(name + '_T', green)
+            for i in range(40):
+                a = 2 * math.pi * i / 40
+                rr = 1 - (band * 0.55) / rx
+                tb.cylinder(rx * rr * math.cos(a), ry * rr * math.sin(a), 12.5, 1.6, 4.5, seg=6, taper=0.25)
+            tb.build(coll, root)
+        shifted(_mk, cx, cy)
+
+    bowl(0, -200, 104, 70, 'TP_N')
+    bowl(0, -545, 78, 52, 'TP_S')
+    # 连接平台与塔前台阶
+    b = Builder('TP_Deck', deck); b.box(0, -370, 0, 100, 300, 1.2); b.build(coll, root)
+    b = Builder('TP_Step', stone); b.box(0, -120, 0.6, 90, 26, 1.2); b.build(coll, root)
+    return coll, root
+
+
+def build_chigang():
+    coll = new_collection('Chigang_Pagoda'); root = add_root('Chigang_ROOT', coll)
+    white = HM.pbr('CG_White', (0.86, 0.84, 0.78), rough=0.55, bump=0.15)
+    eave = HM.pbr('CG_Eave', (0.34, 0.17, 0.11), rough=0.6)
+    col = HM.pbr('CG_Col', (0.52, 0.14, 0.10), rough=0.5)
+    stone = HM.pbr('CG_Stone', (0.45, 0.42, 0.38), rough=0.7)
+    # 八角基座
+    b = Builder('CG_Base', stone)
+    b.tapered(oct_prof(7.6), oct_prof(7.0), 0, 1.4, cap=True); b.build(coll, root)
+    z = 1.4
+    n = 9
+    r0, r1 = 6.25, 4.05
+    for i in range(n):
+        t = i / (n - 1)
+        r = r0 + (r1 - r0) * t
+        h = 2.8 if i == 0 else 4.3 - i * 0.10
+        # 塔身
+        tb = Builder('CG_B%d' % i, white)
+        tb.tapered(oct_prof(r), oct_prof(r * 0.94), z, z + h, cap=True); tb.build(coll, root)
+        # 朱红倚柱
+        cb = Builder('CG_C%d' % i, col)
+        for (px, py) in oct_prof(r * 0.965, 8):
+            cb.box(px, py, z, 0.5, 0.5, h)
+        cb.build(coll, root)
+        # 腰檐（出挑两皮）
+        eb = Builder('CG_E%d' % i, eave)
+        eb.tapered(oct_prof(r + 2.3), oct_prof(r + 0.2), z + h, z + h + 0.55, cap=True)
+        eb.tapered(oct_prof(r + 1.7), oct_prof(r + 0.2), z + h + 0.55, z + h + 1.05, cap=True)
+        eb.build(coll, root)
+        # 平座栏杆
+        rb = Builder('CG_R%d' % i, eave)
+        C.ring_wall(rb, r, r, r, r, z + h + 0.9, z + h + 1.5, seg=8)
+        rb.build(coll, root)
+        z += h + 1.0
+    # 攒尖塔顶与刹
+    sp = Builder('CG_Spire', eave)
+    sp.tapered(oct_prof(3.9), oct_prof(0.15), z, z + 6.4, cap=True); sp.build(coll, root)
+    sp.cylinder(0, 0, z + 5.2, 0.16, 5.0, seg=8, taper=0.1); sp.build(coll, root)
     return coll, root
 
 
@@ -232,7 +306,7 @@ def build_partypier():
 
 
 BUILDERS = dict(mediaport=build_mediaport, polysky=build_polysky, dijing=build_dijing,
-                towerplaza=build_towerplaza, partypier=build_partypier)
+                towerplaza=build_towerplaza, partypier=build_partypier, chigang=build_chigang)
 
 
 def main():
