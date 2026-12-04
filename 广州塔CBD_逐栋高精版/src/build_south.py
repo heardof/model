@@ -404,20 +404,89 @@ def build_chigang():
 
 
 def build_partypier():
+    """琶醍啤酒文化区：厂房 + 锯齿屋面 + 筒仓 + 屋顶酒吧 + 集装箱 + 江岸步道"""
     coll = new_collection('Party_Pier'); root = add_root('PP_ROOT', coll)
     brick = HM.pbr('PP_B', (0.42, 0.20, 0.14), rough=0.8, bump=0.25, bump_scale=10)
+    brick2 = HM.pbr('PP_B2', (0.52, 0.30, 0.22), rough=0.75)
     metal = HM.pbr('PP_M', (0.50, 0.51, 0.50), rough=0.5, metal=0.4)
+    white = HM.pbr('PP_W', (0.86, 0.85, 0.80), rough=0.5)
+    dark = HM.glass('PP_G', (0.10, 0.13, 0.16), rough=0.08)
+    wood = HM.pbr('PP_WD', (0.48, 0.34, 0.22), rough=0.7)
+    teak = HM.pbr('PP_TK', (0.60, 0.42, 0.26), rough=0.65)
+    green = HM.pbr('PP_GR', (0.20, 0.35, 0.18), rough=0.7)
+    redc = HM.pbr('PP_RC', (0.55, 0.16, 0.12), rough=0.6)
+    bluec = HM.pbr('PP_BC', (0.16, 0.30, 0.48), rough=0.6)
+    lampm = HM.lit('PP_L', (1.0, 0.74, 0.42), strength=5.0)
+
     for i in range(7):
         w = 44 + (i % 3) * 10; d = 26 + (i % 2) * 8; h = 12 + (i % 4) * 3
-        b = Builder('PP_S%d' % i, brick)
-        b.box(-360 + i * 110, (i % 2) * 34, h / 2, w, d, h, rot=(i % 2) * 0.06)
-        b.build(coll, root)
-        b = Builder('PP_R%d' % i, metal)
-        b.box(-360 + i * 110, (i % 2) * 34, h + 0.8, w + 2, d + 2, 1.4, rot=(i % 2) * 0.06)
-        b.build(coll, root)
+        cx = -360 + i * 110; cy = (i % 2) * 34; rot = (i % 2) * 0.06
+        m = brick if i % 2 == 0 else brick2
+        b = Builder('PP_S%d' % i, m)
+        b.box(cx, cy, 0, w, d, h, rot=rot); b.build(coll, root)
+        # 竖向窗带（南立面）
+        g = Builder('PP_G%d' % i, dark)
+        for k in range(int(w // 9)):
+            g.box(cx - w / 2 + 4.5 + k * 9, cy - d / 2 - 0.2, 2.4, 4.2, 0.3, h - 4.4, rot=rot)
+        g.build(coll, root)
+        # 锯齿屋面（每榀一个斜板 + 立板）
+        rf = Builder('PP_RF%d' % i, metal)
+        n = int(w // 8)
+        for k in range(n):
+            x = cx - w / 2 + 4 + k * 8
+            rf.box(x, cy, h + 0.9, 8.6, d + 1.4, 0.35, rot=rot)
+            rf.box(x + 4.4, cy, h + 1.1, 0.3, d + 1.4, 2.2, rot=rot)
+        rf.build(coll, root)
+        # 屋顶栏杆 + 遮阳伞 + 平台
+        p = Builder('PP_RP%d' % i, white)
+        p.box(cx, cy + d / 2 + 0.6, h + 2.4, w + 1, 0.2, 1.1, rot=rot)
+        p.build(coll, root)
+        u = Builder('PP_U%d' % i, teak)
+        for k in range(3):
+            xx = cx - w / 4 + k * w / 4
+            u.cylinder(xx, cy + 2, h + 2.4, 0.12, 2.6, seg=8)
+            u.cylinder(xx, cy + 2, h + 4.9, 2.3, 0.5, seg=12, taper=0.15)
+        u.build(coll, root)
+
+    # 三座筒仓
+    sil = Builder('PP_Silo', white)
+    for k, (sx, sy, r, hh) in enumerate([(-390, -46, 7.5, 26), (-372, -64, 6.0, 22), (-410, -70, 5.0, 19)]):
+        sil.cylinder(sx, sy, 0, r, hh, seg=20)
+        sil.cylinder(sx, sy, 0, r + 0.4, 1.4, seg=20)
+    sil.build(coll, root)
+    # 筒仓顶输送廊
+    cb = Builder('PP_Conv', metal); cb.box(-395, -60, 27, 3.2, 30, 2.4); cb.build(coll, root)
+
+    # 集装箱堆场（南侧，两层叠放）
+    for k in range(10):
+        bx = -330 + (k % 5) * 14; by = -56 - (k // 5) * 12
+        c = Builder('PP_C%d' % k, redc if k % 3 == 0 else (bluec if k % 3 == 1 else green))
+        c.box(bx, by, 0, 12, 6, 2.6)
+        if k % 2 == 0:
+            c.box(bx + 0.6, by, 2.62, 11, 5.6, 2.6)
+        c.build(coll, root)
+
+    # 江岸步道：木平台 + 栏杆 + 灯柱 + 遮阳篷
+    quay = Builder('PP_Quay', wood); quay.box(-300, -118, 0, 560, 26, 0.5); quay.build(coll, root)
+    rl = Builder('PP_Rail', metal)
+    for k in range(56):
+        rl.box(-576 + k * 10, -131, 0.5, 0.12, 0.12, 1.1)
+    rl.box(-300, -131, 1.5, 560, 0.18, 0.18)
+    rl.build(coll, root)
+    lp = Builder('PP_Lamp', lampm)
+    for k in range(14):
+        lp.cylinder(-560 + k * 40, -126, 0.5, 0.14, 4.4, seg=8); 
+    lp.build(coll, root)
+    aw = Builder('PP_Awning', teak)
+    for k in range(7):
+        aw.box(-360 + k * 110, -74, 3.6, 40, 12, 0.25, rot=0.0)
+    aw.build(coll, root)
+    # 露天酒吧散座
+    tb = Builder('PP_Table', white)
+    for k in range(10):
+        tb.cylinder(-420 + k * 26, -104, 0.5, 0.9, 0.9, seg=12)
+    tb.build(coll, root)
     return coll, root
-
-
 BUILDERS = dict(mediaport=build_mediaport, polysky=build_polysky, dijing=build_dijing,
                 towerplaza=build_towerplaza, partypier=build_partypier, chigang=build_chigang)
 
