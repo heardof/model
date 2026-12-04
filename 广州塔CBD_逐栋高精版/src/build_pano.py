@@ -244,8 +244,8 @@ def main():
     K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
     K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
 
-    K.camera((470, -2260, 470), (470, 1180, 208), lens=42)
-    K.settings(2400, 1000, samples=84, exposure=-0.16, look='AgX - High Contrast')
+    K.camera((470, -2580, 560), (470, 1120, 196), lens=40)
+    K.settings(2560, 1100, samples=72, exposure=-0.16, look='AgX - High Contrast')
     out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('SAVED', out, len(bpy.data.objects))
