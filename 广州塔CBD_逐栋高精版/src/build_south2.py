@@ -1,0 +1,217 @@
+"""赤岗住宅组团 / 岭南广场配套：细部建模
+用法：blender -b -P src/build_south2.py -- <key>
+     CBD_PANO=1 输出 pano_<key>.blend
+"""
+import bpy, sys, os, math, random
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scene_kit as K
+import cbd_kit as C
+import hero_mat as HM
+from detail_lib import reset_scene, new_collection, add_root, Builder
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+key = sys.argv[sys.argv.index('--') + 1]
+PANO = os.environ.get('CBD_PANO') == '1'
+
+CFG = {
+ 'chigangres': dict(coll='Chigang_Res', seed=91, size=(1400, 933),
+                    cam=((560, -640, 170), (0, 0, 34), 48)),
+ 'lingnan': dict(coll='Lingnan_Plaza', seed=92, size=(1400, 933),
+                 cam=((300, -430, 95), (0, 0, 18), 50)),
+}
+
+
+def build_chigangres():
+    coll = new_collection('Chigang_Res'); root = add_root('CR_ROOT', coll)
+    wall = HM.pbr('CR_Wall', (0.80, 0.77, 0.70), rough=0.65, bump=0.12, bump_scale=14)
+    wall2 = HM.pbr('CR_Wall2', (0.72, 0.68, 0.62), rough=0.7)
+    slab = HM.pbr('CR_Slab', (0.86, 0.84, 0.79), rough=0.55)
+    glass = HM.glass('CR_Glass', (0.14, 0.20, 0.24), rough=0.10)
+    ac = HM.pbr('CR_AC', (0.62, 0.63, 0.61), rough=0.6, metal=0.2)
+    rail = HM.pbr('CR_Rail', (0.36, 0.38, 0.40), rough=0.45, metal=0.5)
+    tile = HM.pbr('CR_Tile', (0.55, 0.52, 0.47), rough=0.6)
+    green = HM.pbr('CR_Green', (0.10, 0.22, 0.09), rough=0.8)
+
+    W, D, FH, FL = 78.0, 14.0, 3.0, 9
+    H = FH * FL
+    # 3×3 行列式住宅
+    for ix in range(3):
+        for iy in range(3):
+            cx, cy = -130 + ix * 130, -10 + iy * 46
+            rot = 0.0
+            # 主体
+            b = Builder('CR_B%d_%d' % (ix, iy), wall)
+            b.box(cx, cy, 0, W, D, H, rot=rot)
+            b.build(coll, root)
+            # 底层商铺（玻璃 + 雨棚）
+            g = Builder('CR_S%d_%d' % (ix, iy), glass)
+            g.box(cx, cy + D / 2 + 0.1, 0.4, W - 4, 0.4, 4.2)
+            g.build(coll, root)
+            a = Builder('CR_A%d_%d' % (ix, iy), tile)
+            a.box(cx, cy + D / 2 + 1.1, 4.6, W - 2, 2.2, 0.35)
+            a.build(coll, root)
+            # 南立面阳台（8 层，4 个开间）
+            bays = 5
+            bw = W / bays
+            for f in range(1, FL):
+                z = f * FH
+                for k in range(bays):
+                    bx = cx - W / 2 + bw * (k + 0.5)
+                    bl = Builder('CR_BL%d_%d_%d' % (ix, iy, f * 10 + k), slab)
+                    bl.box(bx, cy + D / 2 + 0.85, z + 0.15, bw - 1.1, 1.7, 0.22)
+                    bl.build(coll, root)
+                    rl = Builder('CR_RL%d_%d_%d' % (ix, iy, f * 10 + k), rail)
+                    rl.box(bx, cy + D / 2 + 1.65, z + 0.35, bw - 1.1, 0.10, 1.05)
+                    rl.box(bx - (bw - 1.1) / 2, cy + D / 2 + 0.9, z + 0.35, 0.10, 1.5, 1.05)
+                    rl.box(bx + (bw - 1.1) / 2, cy + D / 2 + 0.9, z + 0.35, 0.10, 1.5, 1.05)
+                    rl.build(coll, root)
+                    wg = Builder('CR_WG%d_%d_%d' % (ix, iy, f * 10 + k), glass)
+                    wg.box(bx, cy + D / 2 + 0.05, z + 0.4, bw - 2.0, 0.25, 2.2)
+                    wg.build(coll, root)
+                    # 空调机位
+                    acb = Builder('CR_AC%d_%d_%d' % (ix, iy, f * 10 + k), ac)
+                    acb.box(bx + (bw - 1.1) / 2 - 0.55, cy + D / 2 + 0.85, z + 0.25, 0.95, 0.55, 0.85)
+                    acb.build(coll, root)
+            # 北立面窗带
+            for f in range(1, FL):
+                z = f * FH
+                for k in range(bays):
+                    bx = cx - W / 2 + bw * (k + 0.5)
+                    wg = Builder('CR_NW%d_%d_%d' % (ix, iy, f * 10 + k), glass)
+                    wg.box(bx, cy - D / 2 - 0.05, z + 0.4, bw - 2.0, 0.22, 2.0)
+                    wg.build(coll, root)
+            # 女儿墙 + 屋顶
+            pr = Builder('CR_P%d_%d' % (ix, iy), wall2)
+            pr.box(cx, cy + D / 2 - 0.2, H, W, 0.4, 1.3)
+            pr.box(cx, cy - D / 2 + 0.2, H, W, 0.4, 1.3)
+            pr.box(cx - W / 2 + 0.2, cy, H, 0.4, D, 1.3)
+            pr.box(cx + W / 2 - 0.2, cy, H, 0.4, D, 1.3)
+            pr.build(coll, root)
+            rf = Builder('CR_R%d_%d' % (ix, iy), tile)
+            rf.box(cx, cy, H + 0.9, W - 1, D - 1, 0.25)
+            rf.build(coll, root)
+            # 楼梯间 + 水箱
+            sc = Builder('CR_SC%d_%d' % (ix, iy), wall2)
+            sc.box(cx + W / 2 - 10, cy, H + 1.1, 7, 6, 4.6)
+            sc.build(coll, root)
+            wt = Builder('CR_WT%d_%d' % (ix, iy), ac)
+            wt.cylinder(cx - W / 2 + 8, cy + 2, H + 1.2, 2.2, 2.6, seg=14)
+            wt.build(coll, root)
+    # 小区道路、绿地、树
+    b = Builder('CR_Road', tile)
+    b.box(0, -60, 0.02, 560, 26, 0.10)
+    b.box(0, 150, 0.02, 560, 24, 0.10)
+    b.build(coll, root)
+    gb = Builder('CR_Grass', green)
+    gb.box(0, 220, 0.03, 560, 90, 0.12)
+    gb.build(coll, root)
+    tr = Builder('CR_Tree', green)
+    for i in range(26):
+        x = -260 + i * 21
+        tr.cylinder(x, 210, 0, 1.2, 8 + (i % 3) * 2, seg=7, taper=0.3)
+    for i in range(12):
+        tr.cylinder(-270, -40 + i * 22, 0, 1.0, 7 + (i % 2) * 2, seg=7, taper=0.3)
+    tr.build(coll, root)
+    # 地下车库出入口
+    b = Builder('CR_Garage', wall2)
+    b.box(180, -60, 0, 12, 9, 4.5)
+    b.build(coll, root)
+    return coll, root
+
+
+def build_lingnan():
+    coll = new_collection('Lingnan_Plaza'); root = add_root('LN_ROOT', coll)
+    white = HM.pbr('LN_White', (0.88, 0.87, 0.83), rough=0.4)
+    glass = HM.glass('LN_Glass', (0.10, 0.14, 0.17), rough=0.07)
+    stone = HM.pbr('LN_Stone', (0.66, 0.62, 0.55), rough=0.6)
+    steel = HM.pbr('LN_Steel', (0.55, 0.56, 0.55), rough=0.4, metal=0.6)
+    green = HM.pbr('LN_Green', (0.10, 0.22, 0.09), rough=0.8)
+    litm = HM.lit('LN_Lamp', (1.0, 0.78, 0.5), strength=4.0)
+
+    # 四个地下空间出入口（石材体 + 玻璃带 + 白色悬挑屋面）
+    for (x, y, w, h) in [(-110, -70, 22, 5.2), (110, -70, 22, 5.2),
+                         (-110, 70, 18, 4.6), (110, 70, 18, 4.6)]:
+        base = Builder('LN_B', stone)
+        base.box(x, y, 0, w, 12, 3.2)
+        base.build(coll, root)
+        g = Builder('LN_G', glass)
+        g.box(x, y, 3.2, w - 1, 12.2, h - 3.2)
+        g.build(coll, root)
+        r = Builder('LN_R', white)
+        r.box(x, y, h, w + 7, 17, 1.1)
+        r.box(x, y, h - 0.35, w + 7, 17, 0.35)
+        r.build(coll, root)
+        # 檐下暗藏灯带
+        lm = Builder('LN_L', litm)
+        lm.box(x, y, h - 0.35, w - 2, 12.6, 0.12)
+        lm.build(coll, root)
+        s2 = Builder('LN_S', steel)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                s2.box(x + sx * (w / 2 - 0.8), y + sy * 5.4, 0, 0.35, 0.35, 3.2)
+        s2.build(coll, root)
+    # 指示牌与坐凳
+    k = Builder('LN_K', steel)
+    for i in range(4):
+        k.box(-150 + i * 100, -150, 0, 0.25, 0.25, 3.2)
+        k.box(-150 + i * 100, -150, 3.2, 3.2, 0.18, 1.2)
+    k.build(coll, root)
+    # 公交站：钢柱 + 长悬挑雨棚 + 玻璃挡风 + 候车凳
+    b = Builder('LN_Bus', steel)
+    for i in range(4):
+        b.cylinder(-60 + i * 40, 140, 0, 0.32, 5.6, seg=10)
+    b.build(coll, root)
+    c = Builder('LN_Canopy', white)
+    c.box(0, 150, 5.6, 180, 15, 0.5)
+    c.box(0, 157.2, 5.2, 180, 0.25, 0.6)
+    c.build(coll, root)
+    gw = Builder('LN_BusG', glass)
+    gw.box(0, 143.2, 0.4, 168, 0.15, 3.2)
+    gw.build(coll, root)
+    bench = Builder('LN_Bench', stone)
+    for i in range(4):
+        bench.box(-60 + i * 40, 146.5, 0.4, 16, 1.0, 0.45)
+    bench.build(coll, root)
+    # 广场铺装 + 树阵 + 灯柱
+    fl = Builder('LN_Floor', stone)
+    fl.box(0, 0, 0.02, 380, 300, 0.12)
+    fl.build(coll, root)
+    tr = Builder('LN_Tree', green)
+    for i in range(6):
+        for j in range(2):
+            tr.cylinder(-150 + i * 60, -110 + j * 220, 0, 1.3, 9 + (i % 2) * 2, seg=7, taper=0.3)
+    tr.build(coll, root)
+    lp = Builder('LN_Lamp', litm)
+    for i in range(10):
+        lp.cylinder(-170 + i * 38, 0, 0, 0.16, 5.0, seg=8)
+        lp.cylinder(-170 + i * 38, 0, 5.0, 0.4, 0.4, seg=8)
+    lp.build(coll, root)
+    return coll, root
+
+
+BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan)
+
+
+def main():
+    sp = CFG[key]
+    reset_scene()
+    coll, root = BUILDERS[key]()
+    K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
+                     zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
+    K.sun(energy=8.6, elev=23, az=-56, color=(1.0, 0.72, 0.48), angle=0.8)
+    K.area('Key', (-240, -320, 180), (0, 0, 70), 1100000, (1.0, 0.78, 0.56), (150, 100))
+    K.area('Fill', (300, -170, 100), (0, 10, 70), 550000, (0.45, 0.60, 0.95), (140, 110))
+    K.area('Rim', (90, 280, 140), (0, 20, 90), 1400000, (1.0, 0.55, 0.35), (110, 80))
+    K.ground(12000, (0.055, 0.075, 0.042))
+    if not PANO:
+        C.context(coll, None, C.M(key.upper() + 'CTX'), seed=sp['seed'] + 9, count=14,
+                  rmin=420, rmax=1200, hmin=24, hmax=90)
+    K.backdrop(cx=0, cy=-3800, span=8000, seed=37, height=90)
+    K.camera(*sp['cam'])
+    K.settings(sp['size'][0], sp['size'][1], samples=96, exposure=-0.24, look='AgX - Medium High Contrast')
+    out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + key + '.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    print('SAVED', out, len(bpy.data.objects))
+
+
+main()
