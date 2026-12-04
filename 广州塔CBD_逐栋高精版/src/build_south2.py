@@ -24,6 +24,8 @@ CFG = {
                    cam=((650, -1250, 330), (0, -300, 8), 38)),
  'riverpark': dict(coll='River_Park', seed=95, size=(2200, 800),
                    cam=((760, -1600, 300), (0, -120, 6), 38)),
+ 'village': dict(coll='Chigang_Village', seed=96, size=(1400, 933),
+                 cam=((420, -520, 120), (0, 0, 20), 50)),
 }
 
 
@@ -411,7 +413,60 @@ def build_riverpark():
     return coll, root
 
 
-BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra, southroad=build_southroad, riverpark=build_riverpark)
+def build_village():
+    coll = new_collection('Chigang_Village'); root = add_root('CV_ROOT', coll)
+    walls = [HM.pbr('CV_W%d' % i, c, rough=0.7) for i, c in enumerate(
+        [(0.80, 0.78, 0.72), (0.55, 0.26, 0.18), (0.62, 0.64, 0.66), (0.78, 0.72, 0.62), (0.42, 0.44, 0.46), (0.72, 0.55, 0.36)])]
+    glass = HM.glass('CV_Glass', (0.12, 0.18, 0.21), rough=0.12)
+    tile = HM.pbr('CV_Tile', (0.50, 0.50, 0.48), rough=0.65)
+    ac = HM.pbr('CV_AC', (0.60, 0.61, 0.58), rough=0.6)
+    dark = HM.pbr('CV_Dark', (0.18, 0.17, 0.16), rough=0.8)
+    # 5 排 × 12 列 自建房，巷道 4 m
+    for r in range(5):
+        for c in range(12):
+            x = -264 + c * 48
+            y = -180 + r * 88
+            w = 26 + (c % 3) * 4
+            d = 30 + (r % 2) * 4
+            fl = 3 + ((c + r) % 3)
+            h = fl * 3.0
+            b = Builder('CV_%d_%d' % (r, c), walls[(c + r) % len(walls)])
+            b.box(x, y, 0, w, d, h)
+            b.build(coll, root)
+            # 屋顶女儿墙 + 水箱
+            p = Builder('CV_P%d_%d' % (r, c), tile)
+            p.box(x, y, h, w, d, 0.5)
+            p.build(coll, root)
+            t = Builder('CV_T%d_%d' % (r, c), ac)
+            t.cylinder(x + w / 2 - 5, y, h + 0.6, 1.4, 2.0, seg=10)
+            t.build(coll, root)
+            # 正面阳台与窗
+            for f in range(1, fl):
+                z = f * 3.0
+                bl = Builder('CV_BL%d_%d_%d' % (r, c, f), tile)
+                bl.box(x, y - d / 2 - 0.7, z, w - 4, 1.3, 0.2)
+                bl.build(coll, root)
+                wg = Builder('CV_WG%d_%d_%d' % (r, c, f), glass)
+                wg.box(x, y - d / 2 - 0.05, z + 0.3, w - 7, 0.2, 1.8)
+                wg.build(coll, root)
+                rl = Builder('CV_RL%d_%d_%d' % (r, c, f), dark)
+                rl.box(x, y - d / 2 - 1.35, z + 0.2, w - 4, 0.08, 0.95)
+                rl.build(coll, root)
+            # 空调
+            acb = Builder('CV_AC%d_%d' % (r, c), ac)
+            acb.box(x - w / 2 + 2, y - d / 2 - 0.55, 1.2, 0.9, 0.5, 0.7)
+            acb.build(coll, root)
+    # 村口牌坊 + 巷道铺装
+    g = Builder('CV_Gate', dark)
+    g.box(0, -245, 0, 6, 3, 8); g.box(-14, -245, 0, 2.4, 3, 7); g.box(14, -245, 0, 2.4, 3, 7)
+    g.build(coll, root)
+    fl = Builder('CV_Floor', tile)
+    fl.box(0, 0, 0.02, 620, 500, 0.10)
+    fl.build(coll, root)
+    return coll, root
+
+
+BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra, southroad=build_southroad, riverpark=build_riverpark, village=build_village)
 
 
 def main():

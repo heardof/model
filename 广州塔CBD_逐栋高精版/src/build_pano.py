@@ -167,7 +167,8 @@ def main():
              ('pano_pazhou.blend', 'Pazhou_Expo', (2600, -900, ZT)),
              ('pano_southroad.blend', 'South_Roads', (0, 0, ZT)),
              ('pano_pazhoupark.blend', 'Pazhou_Park', (2080, -320, ZT)),
-             ('pano_riverpark.blend', 'River_Park', (0, 0, ZT))]
+             ('pano_riverpark.blend', 'River_Park', (0, 0, ZT)),
+             ('pano_village.blend', 'Chigang_Village', (1600, -850, ZT))]
     for fn, cid, loc in SOUTH:
         append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 南岸街区肌理（广州塔这一侧）
@@ -177,7 +178,7 @@ def main():
         b = Builder('SS_AsphaltA', m['road']); b.box(sx, -900, ZT + 0.03, 22, 1700, 0.10); b.build(coll, root)
     for sy in SSY:
         b = Builder('SS_AsphaltB', m['road']); b.box(0, sy, ZT + 0.03, 2700, 22, 0.10); b.build(coll, root)
-    sav = [(-1240, -340), (1600, -820), (900, -840), (-900, -620), (0, -260), (520, -300), (1180, -430), (-430, -720), (760, -450), (2600, -900), (2080, -320)] + [(x, -150) for x in range(-2000, 2001, 250)]
+    sav = [(-1240, -340), (1600, -820), (900, -840), (-900, -620), (0, -260), (520, -300), (1180, -430), (-430, -720), (760, -450), (2600, -900), (2080, -320), (1600, -850)] + [(x, -150) for x in range(-2000, 2001, 250)]
     savoid = [(x - 140, x + 140, y - 140, y + 140) for x, y in sav]
     IK.urban_fabric(coll, root, m, -2200, 2200, -1600, -140, avoid=savoid, seed=81, cell=84,
                     hmin=9, hmax=40, streets_x=SSX, streets_y=SSY)
