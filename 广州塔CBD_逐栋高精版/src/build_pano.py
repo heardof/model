@@ -166,6 +166,29 @@ def main():
     b = Builder('CBD_Ground', HM.pbr('CBD_Ground', (0.145, 0.138, 0.126), rough=0.72, bump=0.18, bump_scale=4,
                                      color2=(0.105, 0.102, 0.098), color_scale=2.2, bevel=0.0))
     b.box(0, 3050, ZT + 0.02, 8600, 3800, 0.10); b.build(coll, root)
+
+    # ---------- 珠江新城街道网格（画在街区肌理之前，肌理避开街道）
+    SX = (-1200, -900, -600, -300, 0, 300, 600, 900, 1200)
+    SY = (1450, 1750, 2050, 2350, 2650, 2950, 3250, 3550, 3850, 4150, 4450, 4750)
+    def street(x, y, sx, sy):
+        b = Builder('ST_Asphalt', m['road'])
+        b.box(x, y, ZT + 0.03, sx, sy, 0.10)
+        b.build(coll, root)
+        b = Builder('ST_Line', m['line'])
+        b.box(x, y, ZT + 0.09, sx if sx > sy else 0.22, 0.22 if sx > sy else sy, 0.012)
+        b.build(coll, root)
+        for sgn in (-1, 1):
+            b = Builder('ST_Kerb', m['pave'])
+            if sx > sy:
+                b.box(x, y + sgn * 11.5, ZT + 0.07, sx, 3.0, 0.10)
+            else:
+                b.box(x + sgn * 11.5, y, ZT + 0.07, 3.0, sy, 0.10)
+            b.build(coll, root)
+    for sx in SX:
+        street(sx, 3050, 26, 3600)
+    for sy in SY:
+        street(0, sy, 2700, 26)
+
     # ---------- 珠江新城街区肌理（填补塔楼之间的空地）
     tw = [(-92,1916),(167,1909),(-350,2161),(500,2111),(-600,1961),(650,2411),
           (-650,2921),(-300,2461),(300,2761),(-500,2261),(-250,2561),(800,2761),
@@ -173,10 +196,14 @@ def main():
           (-250,2711),(250,3061),(-700,2761),(400,3461),(650,3161),(-550,3461),
           (900,3661),(-800,3661),(-950,2861),(-500,2911),(850,2361),(-350,3061),(-900,2161)]
     avoid = [(x - 75, x + 75, y - 75, y + 75) for x, y in tw]
-    IK.urban_fabric(coll, root, m, -1250, 1250, 1330, 3400, avoid=avoid, seed=71, cell=76, hmin=9, hmax=34)
-    IK.urban_fabric(coll, root, m, -1250, 1250, 3400, 5000, avoid=avoid, seed=72, cell=90, hmin=8, hmax=30)
-    IK.urban_fabric(coll, root, m, 1250, 4200, 1330, 4200, avoid=avoid, seed=73, cell=110, hmin=7, hmax=26)
-    IK.urban_fabric(coll, root, m, -4200, -1250, 1330, 4200, avoid=avoid, seed=74, cell=110, hmin=7, hmax=26)
+    IK.urban_fabric(coll, root, m, -1250, 1250, 1330, 3400, avoid=avoid, seed=71, cell=76, hmin=9, hmax=34,
+                    streets_x=SX, streets_y=SY)
+    IK.urban_fabric(coll, root, m, -1250, 1250, 3400, 5000, avoid=avoid, seed=72, cell=90, hmin=8, hmax=30,
+                    streets_x=SX, streets_y=SY)
+    IK.urban_fabric(coll, root, m, 1250, 4200, 1330, 4200, avoid=avoid, seed=73, cell=110, hmin=7, hmax=26,
+                    streets_x=(1500, 1900, 2300, 2700, 3100, 3500, 3900), streets_y=SY)
+    IK.urban_fabric(coll, root, m, -4200, -1250, 1330, 4200, avoid=avoid, seed=74, cell=110, hmin=7, hmax=26,
+                    streets_x=(-1500, -1900, -2300, -2700, -3100, -3500, -3900), streets_y=SY)
     # ---------- 远景城市
     K.backdrop(cx=0, cy=5200, span=9000, seed=19, height=220)
 
@@ -187,7 +214,7 @@ def main():
     K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
     K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
 
-    K.camera((400, -2050, 430), (430, 1120, 265), lens=42)
+    K.camera((470, -2160, 470), (470, 1180, 300), lens=42)
     K.settings(2400, 1000, samples=84, exposure=-0.16, look='AgX - High Contrast')
     out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)

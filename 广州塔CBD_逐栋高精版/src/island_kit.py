@@ -212,7 +212,8 @@ def grove(coll, root, m, o, exclude, count=170, seed=41, ztop=3.2):
     tb.build(coll, root, smooth=True); lb.build(coll, root, smooth=True)
     print('GROVE', placed)
 
-def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin=10, hmax=58):
+def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin=10, hmax=58,
+                 streets_x=(), streets_y=(), street_half=15):
     """滨江街区肌理：抖动网格 + 多材质 + 高矮错落 + 轻微转角。"""
     rnd = random.Random(seed)
     pal = [
@@ -256,6 +257,13 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
             if skip:
                 continue
             w = cell * rnd.uniform(0.44, 0.78); d = cell * rnd.uniform(0.44, 0.78)
+            for sx in streets_x:
+                if abs(cx - sx) < street_half + w * 0.5: skip = True; break
+            if not skip:
+                for sy in streets_y:
+                    if abs(cy - sy) < street_half + d * 0.5: skip = True; break
+            if skip:
+                continue
             h = rnd.uniform(hmin, hmax)
             if rnd.random() < 0.10:
                 h *= 1.8
