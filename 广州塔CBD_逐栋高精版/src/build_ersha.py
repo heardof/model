@@ -116,4 +116,94 @@ def main():
     print('SAVED', out, len(bpy.data.objects))
 
 
+
+def build_ersha_east():
+    coll = new_collection('Ersha_East'); root = add_root('EE_ROOT', coll)
+    grass = HM.pbr('EE_Grass', (0.16, 0.30, 0.12), rough=0.85)
+    pave = HM.pbr('EE_Pave', (0.62, 0.60, 0.55), rough=0.7)
+    white = HM.pbr('EE_White', (0.86, 0.85, 0.81), rough=0.45)
+    beige = HM.pbr('EE_Beige', (0.78, 0.71, 0.58), rough=0.6)
+    roofm = HM.pbr('EE_Roof', (0.42, 0.26, 0.22), rough=0.5)
+    glass = HM.glass('EE_Glass', (0.12, 0.18, 0.22), rough=0.06)
+    steel = HM.pbr('EE_Steel', (0.55, 0.56, 0.55), rough=0.35, metal=0.7)
+    water = HM.glass('EE_Water', (0.10, 0.22, 0.26), rough=0.03)
+    trunk = HM.pbr('EE_Trunk', (0.24, 0.18, 0.12), rough=0.9)
+    leaf = HM.pbr('EE_Leaf', (0.13, 0.28, 0.10), rough=0.9)
+    track = HM.pbr('EE_Track', (0.55, 0.20, 0.14), rough=0.8)
+
+    # ---- 宏城公园：草坪台 + 缓丘 + 步道 + 湖 + 树阵
+    g = Builder('EE_Lawn', grass); g.box(-90, 40, 0.6, 300, 210, 0.6); g.build(coll, root)
+    pv = Builder('EE_Path', pave)
+    pv.box(-90, -40, 1.2, 300, 7, 0.25)
+    pv.box(-200, 60, 1.2, 7, 180, 0.25)
+    pv.box(20, 60, 1.2, 7, 180, 0.25)
+    pv.build(coll, root)
+    mound = Builder('EE_Mound', grass)
+    mound.cylinder(-140, 110, 1.2, 46, 5.5, seg=32, taper=0.34)
+    mound.cylinder(-140, 110, 6.7, 15.6, 1.2, seg=24, taper=0.75)
+    mound.build(coll, root)
+    lake = Builder('EE_Lake', water)
+    C.ellipsoid(lake, 30, 90, 1.0, 34, 22, 1.0, seg=28, rings=6, zmin=0.0)
+    lake.build(coll, root)
+    lrk = Builder('EE_Lakeside', pave)
+    C.ring_wall(lrk, 36, 24, 33, 21, 1.0, 1.5, seg=28)
+    lrk.build(coll, root)
+    tr = Builder('EE_Trunks', trunk); lf = Builder('EE_Canopy', leaf)
+    import random as _r
+    _r.seed(11)
+    for i in range(34):
+        x = -220 + _r.random() * 280; y = -30 + _r.random() * 150
+        if (x - 30) ** 2 / 1200 + (y - 90) ** 2 / 700 < 1.6: continue
+        h = 6 + _r.random() * 4
+        tr.cylinder(x, y, 1.2, 0.35, h, seg=8)
+        C.ellipsoid(lf, x, y, 1.2 + h, 3.4 + _r.random(), 3.4 + _r.random(), 3.2, seg=12, rings=6)
+    tr.build(coll, root); lf.build(coll, root)
+
+    # ---- 体育训练基地：椭圆形田径场（看台环 + 跑道 + 草坪）
+    sb = Builder('EE_Seat', white)
+    C.ring_wall(sb, 96, 62, 84, 52, 1.2, 9.0, seg=56)
+    sb.build(coll, root)
+    roofr = Builder('EE_StandRoof', steel)
+    C.ring_wall(roofr, 101, 67, 92, 60, 9.0, 10.2, seg=56)
+    roofr.build(coll, root)
+    tk = Builder('EE_TrackRing', track)
+    C.ring_wall(tk, 84, 52, 78, 47, 1.2, 1.9, seg=56)
+    tk.build(coll, root)
+    fld = Builder('EE_Field', grass); C.ellipsoid(fld, 0, 0, 1.4, 74, 44, 1.0, seg=40, rings=6, zmin=0); fld.build(coll, root)
+    # 训练馆：拱形屋面
+    hall = Builder('EE_Hall', white); hall.box(150, 0, 1.2, 74, 48, 15); hall.build(coll, root)
+    arc = Builder('EE_HallRoof', steel)
+    for k in range(9):
+        arc.box(150, -20 + k * 5, 16.2, 76, 3.2, 0.6)
+    arc.build(coll, root)
+    hg = Builder('EE_HallGlass', glass); hg.box(150, -24.6, 1.2, 60, 0.5, 15); hg.build(coll, root)
+
+    # ---- 东端别墅群 4×3
+    for i in range(4):
+        for j in range(3):
+            cx = -30 + i * 46; cy = -130 - j * 46
+            b = Builder(f'EE_V{i}{j}', beige); b.box(cx, cy, 1.2, 26, 20, 9); b.build(coll, root)
+            b2 = Builder(f'EE_V{i}{j}b', white); b2.box(cx, cy - 10.6, 3.4, 18, 1.2, 3.4); b2.build(coll, root)
+            rf = Builder(f'EE_V{i}{j}r', roofm)
+            hw, hd, rh = 13.0, 10.0, 3.6
+            rf.quad((cx-hw, cy-hd, 10.2), (cx+hw, cy-hd, 10.2),
+                    (cx+hw, cy, 10.2+rh), (cx-hw, cy, 10.2+rh))
+            rf.quad((cx+hw, cy+hd, 10.2), (cx-hw, cy+hd, 10.2),
+                    (cx-hw, cy, 10.2+rh), (cx+hw, cy, 10.2+rh))
+            rf.tri((cx-hw, cy-hd, 10.2), (cx-hw, cy+hd, 10.2), (cx-hw, cy, 10.2+rh))
+            rf.tri((cx+hw, cy+hd, 10.2), (cx+hw, cy-hd, 10.2), (cx+hw, cy, 10.2+rh))
+            rf.build(coll, root)
+            gl = Builder(f'EE_V{i}{j}g', glass)
+            gl.box(cx, cy - 10.4, 1.2, 14, 0.4, 8)
+            gl.build(coll, root)
+            gr = Builder(f'EE_V{i}{j}gr', grass); gr.box(cx, cy - 18, 0.8, 32, 10, 0.4); gr.build(coll, root)
+    return coll, root
+
+
+CFG['ersha_east'] = dict(coll='Ersha_East', seed=99, size=(1600, 900),
+                         cam=((360, -640, 190), (0, 0, 20), 42))
+BUILDERS['ersha_east'] = build_ersha_east
+
+
+
 main()

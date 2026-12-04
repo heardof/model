@@ -133,7 +133,8 @@ def main():
              ('pano_opera.blend', 'GZ_Opera', (300, 2510, ZT - 0.8)),
              ('pano_stadium.blend', 'GZ_Stadium', (0, 4161, ZT - 0.8)),
              ('pano_xinghai.blend', 'Xinghai_Hall', (-760, 820, ZT - 0.8)),
-             ('pano_gdmoa.blend', 'GD_Museum', (-430, 900, ZT - 0.8))]
+             ('pano_gdmoa.blend', 'GD_Museum', (-430, 900, ZT - 0.8)),
+             ('pano_ersha_east.blend', 'Ersha_East', (-1290, 790, ZT - 0.8))]
     for fn, cid, loc in CIVIC:
         append_coll(os.path.join(NEW, fn), cid, loc)
     for fn, cid, loc in towers:
