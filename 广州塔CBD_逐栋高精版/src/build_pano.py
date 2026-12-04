@@ -162,7 +162,8 @@ def main():
              ('pano_partypier.blend', 'Party_Pier', (-900, -560, ZT)),
              ('pano_chigang.blend', 'Chigang_Pagoda', (520, -300, ZT)),
              ('pano_chigangres.blend', 'Chigang_Res', (1180, -430, ZT)),
-             ('pano_lingnan.blend', 'Lingnan_Plaza', (-430, -720, ZT))]
+             ('pano_lingnan.blend', 'Lingnan_Plaza', (-430, -720, ZT)),
+             ('pano_southinfra.blend', 'South_Infra', (760, 40, ZT))]
     for fn, cid, loc in SOUTH:
         append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 南岸街区肌理（广州塔这一侧）
@@ -172,7 +173,7 @@ def main():
         b = Builder('SS_AsphaltA', m['road']); b.box(sx, -900, ZT + 0.03, 22, 1700, 0.10); b.build(coll, root)
     for sy in SSY:
         b = Builder('SS_AsphaltB', m['road']); b.box(0, sy, ZT + 0.03, 2700, 22, 0.10); b.build(coll, root)
-    sav = [(-1240, -340), (1600, -820), (900, -840), (-900, -620), (0, -260), (520, -300), (1180, -430), (-430, -720)]
+    sav = [(-1240, -340), (1600, -820), (900, -840), (-900, -620), (0, -260), (520, -300), (1180, -430), (-430, -720), (760, -450)]
     savoid = [(x - 140, x + 140, y - 140, y + 140) for x, y in sav]
     IK.urban_fabric(coll, root, m, -2200, 2200, -1600, -140, avoid=savoid, seed=81, cell=84,
                     hmin=9, hmax=40, streets_x=SSX, streets_y=SSY)

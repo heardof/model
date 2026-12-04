@@ -18,6 +18,8 @@ CFG = {
                     cam=((560, -640, 170), (0, 0, 34), 48)),
  'lingnan': dict(coll='Lingnan_Plaza', seed=92, size=(1400, 933),
                  cam=((300, -430, 95), (0, 0, 18), 50)),
+ 'southinfra': dict(coll='South_Infra', seed=93, size=(1000, 1400),
+                    cam=((560, -1040, 230), (40, -380, 10), 45)),
 }
 
 
@@ -189,7 +191,106 @@ def build_lingnan():
     return coll, root
 
 
-BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan)
+def build_southinfra():
+    coll = new_collection('South_Infra'); root = add_root('SI_ROOT', coll)
+    water = HM.pbr('SI_Water', (0.045, 0.10, 0.135), rough=0.06, metal=0.35)
+    stone = HM.pbr('SI_Stone', (0.58, 0.55, 0.48), rough=0.68)
+    pave = HM.pbr('SI_Pave', (0.72, 0.69, 0.62), rough=0.6)
+    steel = HM.pbr('SI_Steel', (0.38, 0.40, 0.40), rough=0.4, metal=0.6)
+    green = HM.pbr('SI_Green', (0.10, 0.22, 0.09), rough=0.8)
+    white = HM.pbr('SI_White', (0.88, 0.87, 0.83), rough=0.4)
+    litm = HM.lit('SI_Lamp', (1.0, 0.76, 0.46), strength=4.2)
+
+    # 赤岗涌：S 形水道（南北向），两岸驳岸 + 步道 + 栏杆
+    N = 34
+    y0, y1 = -980.0, -40.0
+    step = (y1 - y0) / N
+    half = 15.0
+    for i in range(N):
+        ya, yb = y0 + i * step, y0 + (i + 1) * step
+        xa = 34 * math.sin((i / N) * math.pi * 1.5)
+        xb = 34 * math.sin(((i + 1) / N) * math.pi * 1.5)
+        w = Builder('SI_W%d' % i, water)
+        w.quad((xa - half, ya, 0.12), (xb - half, yb, 0.12), (xb + half, yb, 0.12), (xa + half, ya, 0.12))
+        w.build(coll, root)
+        # 两岸驳岸墙
+        for sgn in (-1, 1):
+            bb = Builder('SI_E%d_%d' % (i, sgn), stone)
+            bb.box(xa + sgn * (half + 1.2), (ya + yb) / 2, 0.0, 2.4, abs(step) + 0.2, 2.2,
+                   rot=math.atan2(xb - xa, yb - ya))
+            bb.build(coll, root)
+            # 步道
+            pv = Builder('SI_P%d_%d' % (i, sgn), pave)
+            pv.box(xa + sgn * (half + 6.5), (ya + yb) / 2, 0.0, 8.0, abs(step) + 0.2, 0.25,
+                   rot=math.atan2(xb - xa, yb - ya))
+            pv.build(coll, root)
+            # 栏杆立柱
+            rp = Builder('SI_R%d_%d' % (i, sgn), steel)
+            rp.box(xa + sgn * (half + 2.0), ya, 0.25, 0.18, 0.18, 1.15)
+            # 连续扶手（沿切线）
+            for hz in (0.55, 1.05):
+                rp.box((xa + xb) / 2 + sgn * (half + 2.0), (ya + yb) / 2, hz, 0.09,
+                       math.hypot(step, xb - xa) + 0.15, 0.09,
+                       rot=math.atan2(xb - xa, yb - ya))
+            rp.build(coll, root)
+    # 两岸行道树
+    tr = Builder('SI_Tree', green)
+    for i in range(24):
+        yy = -940 + i * 38
+        xx = 34 * math.sin(((yy - y0) / (y1 - y0)) * math.pi * 1.5)
+        tr.cylinder(xx - half - 9.5, yy, 0, 1.1, 8 + (i % 3) * 2, seg=7, taper=0.3)
+        tr.cylinder(xx + half + 9.5, yy, 0, 1.1, 8 + (i % 3) * 2, seg=7, taper=0.3)
+    tr.build(coll, root)
+    # 两座拱桥（横跨水道）
+    for bi, by in enumerate((-700.0, -300.0)):
+        bx = 34 * math.sin(((by - y0) / (y1 - y0)) * math.pi * 1.5)
+        d = Builder('SI_BD%d' % bi, pave)
+        d.box(bx, by, 1.6, 46, 9, 0.7)
+        d.build(coll, root)
+        # 拱腹（分段折线）
+        for k in range(9):
+            t = k / 8
+            ax = bx - 20 + 40 * t
+            az = 1.6 - 1.2 * math.sin(math.pi * t)
+            ab = Builder('SI_BA%d_%d' % (bi, k), stone)
+            ab.box(ax, by, az - 0.35, 5.2, 9, 0.7)
+            ab.build(coll, root)
+        # 栏板
+        for sgn in (-1, 1):
+            rl = Builder('SI_BR%d_%d' % (bi, sgn), steel)
+            rl.box(bx, by + sgn * 4.2, 2.3, 46, 0.16, 1.05)
+            rl.build(coll, root)
+    # 广州塔码头（河南岸，正对广州塔）
+    dk = Builder('SI_PierDeck', pave)
+    dk.box(0, -30, 1.1, 96, 20, 0.6)
+    dk.build(coll, root)
+    pl = Builder('SI_PierPile', stone)
+    for i in range(7):
+        pl.cylinder(-42 + i * 14, -30, -2.0, 1.1, 3.4, seg=10)
+    pl.build(coll, root)
+    cn = Builder('SI_PierCanopy', white)
+    cn.box(0, -24, 7.4, 62, 14, 0.5)
+    cn.box(0, -24, 6.9, 62, 0.3, 0.5)
+    cn.build(coll, root)
+    pc = Builder('SI_PierCol', steel)
+    for i in range(5):
+        for sy in (-1, 1):
+            pc.cylinder(-24 + i * 12, -24 + sy * 6, 1.7, 0.30, 5.7, seg=10)
+    pc.build(coll, root)
+    # 码头灯柱与旗杆
+    lp = Builder('SI_PierLamp', litm)
+    for i in range(6):
+        lp.cylinder(-45 + i * 18, -20, 1.7, 0.14, 3.6, seg=8)
+        lp.cylinder(-45 + i * 18, -20, 5.3, 0.3, 0.3, seg=8)
+    lp.build(coll, root)
+    # 连接塔南广场的步行坡道
+    rm = Builder('SI_Ramp', pave)
+    rm.box(0, 42, 0.4, 26, 120, 0.3)
+    rm.build(coll, root)
+    return coll, root
+
+
+BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra)
 
 
 def main():
