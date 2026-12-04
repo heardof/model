@@ -22,6 +22,8 @@ CFG = {
                     cam=((560, -1040, 230), (40, -380, 10), 45)),
  'southroad': dict(coll='South_Roads', seed=94, size=(2000, 900),
                    cam=((650, -1250, 330), (0, -300, 8), 38)),
+ 'riverpark': dict(coll='River_Park', seed=95, size=(2200, 800),
+                   cam=((760, -1600, 300), (0, -120, 6), 38)),
 }
 
 
@@ -349,7 +351,67 @@ def build_southroad():
     return coll, root
 
 
-BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra, southroad=build_southroad)
+def build_riverpark():
+    coll = new_collection('River_Park'); root = add_root('RP_ROOT', coll)
+    pave = HM.pbr('RP_Pave', (0.70, 0.67, 0.60), rough=0.6)
+    grass = HM.pbr('RP_Grass', (0.10, 0.22, 0.09), rough=0.8)
+    asphalt = HM.pbr('RP_Asphalt', (0.16, 0.16, 0.16), rough=0.65)
+    steel = HM.pbr('RP_Steel', (0.40, 0.42, 0.42), rough=0.4, metal=0.6)
+    wood = HM.pbr('RP_Wood', (0.42, 0.28, 0.16), rough=0.65)
+    litm = HM.lit('RP_Lamp', (1.0, 0.76, 0.46), strength=4.5)
+    color = HM.pbr('RP_Play', (0.16, 0.25, 0.32), rough=0.6)
+    # 滨江步道（阅江路以北 10 m 宽）与草坪带
+    b = Builder('RP_Walk', pave); b.box(0, -25, 0.03, 4400, 14, 0.12); b.build(coll, root)
+    g = Builder('RP_Lawn', grass); g.box(0, -86, 0.02, 4400, 100, 0.12); g.build(coll, root)
+    # 步道分格线
+    ln = Builder('RP_Line', asphalt)
+    for i in range(120):
+        ln.box(-2200 + i * 37, -25, 0.14, 0.4, 14, 0.02)
+    ln.build(coll, root)
+    # 两排行道树（避开塔基 ±320）
+    tr = Builder('RP_Tree', grass)
+    for i in range(150):
+        x = -2200 + i * 29
+        if abs(x) < 320:
+            continue
+        tr.cylinder(x, -52, 0, 2.0, 11 + (i % 3) * 2, seg=8, taper=0.35)
+        tr.cylinder(x, -118, 0, 1.8, 10 + (i % 4) * 2, seg=8, taper=0.35)
+    tr.build(coll, root)
+    # 坐凳 + 路灯
+    bn = Builder('RP_Bench', wood)
+    lp = Builder('RP_Lamp', litm)
+    st = Builder('RP_Pole', steel)
+    for i in range(36):
+        x = -2100 + i * 120
+        if abs(x) < 320:
+            continue
+        bn.box(x, -46, 0.2, 6.0, 1.2, 0.45)
+        st.cylinder(x, -34, 0, 0.14, 6.0, seg=8)
+        lp.cylinder(x, -34, 6.0, 0.3, 0.3, seg=8)
+    bn.build(coll, root); lp.build(coll, root); st.build(coll, root)
+    # 三座小码头/观景平台伸入江面
+    for px in (-1350, 380, 1550):
+        d = Builder('RP_Pier', wood); d.box(px, 8, 0.6, 34, 16, 0.5); d.build(coll, root)
+        pl = Builder('RP_Pile', steel)
+        for i in range(4):
+            pl.cylinder(px - 12 + i * 8, 8, -2.0, 0.7, 2.8, seg=10)
+        pl.build(coll, root)
+        rl = Builder('RP_Rail', steel); rl.box(px, 15.8, 1.1, 34, 0.12, 0.9); rl.build(coll, root)
+    # 儿童活动场 + 篮球场
+    pg = Builder('RP_PlayG', color); pg.box(-620, -95, 0.05, 90, 55, 0.10); pg.build(coll, root)
+    eq = Builder('RP_Eq', steel)
+    for i in range(6):
+        eq.box(-650 + i * 12, -95, 0.15, 2.2, 2.2, 3.4)
+    eq.build(coll, root)
+    bb = Builder('RP_Court', color); bb.box(700, -95, 0.05, 70, 45, 0.10); bb.build(coll, root)
+    hoop = Builder('RP_Hoop', steel)
+    for sx in (-1, 1):
+        hoop.cylinder(700 + sx * 30, -95, 0.1, 0.25, 3.2, seg=8)
+    hoop.build(coll, root)
+    return coll, root
+
+
+BUILDERS = dict(chigangres=build_chigangres, lingnan=build_lingnan, southinfra=build_southinfra, southroad=build_southroad, riverpark=build_riverpark)
 
 
 def main():

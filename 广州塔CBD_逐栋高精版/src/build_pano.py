@@ -166,7 +166,8 @@ def main():
              ('pano_southinfra.blend', 'South_Infra', (760, 40, ZT)),
              ('pano_pazhou.blend', 'Pazhou_Expo', (2600, -900, ZT)),
              ('pano_southroad.blend', 'South_Roads', (0, 0, ZT)),
-             ('pano_pazhoupark.blend', 'Pazhou_Park', (2080, -320, ZT))]
+             ('pano_pazhoupark.blend', 'Pazhou_Park', (2080, -320, ZT)),
+             ('pano_riverpark.blend', 'River_Park', (0, 0, ZT))]
     for fn, cid, loc in SOUTH:
         append_coll(os.path.join(NEW, fn), cid, loc)
     # ---------- 南岸街区肌理（广州塔这一侧）
