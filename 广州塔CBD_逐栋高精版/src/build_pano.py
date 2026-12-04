@@ -154,6 +154,25 @@ def main():
     place(lambda: lib_set.villa('B'), 1560, 550)
     place(lib_set.apartment, 1700, 680)
 
+    # ---------- 海珠侧（广州塔这边）新建街区
+    SOUTH = [('pano_mediaport.blend', 'Media_Port', (-880, -400, ZT)),
+             ('pano_polysky.blend', 'Poly_Skyline', (900, -440, ZT)),
+             ('pano_dijing.blend', 'Dijing', (980, -980, ZT)),
+             ('pano_towerplaza.blend', 'Tower_Plaza', (0, -200, ZT)),
+             ('pano_partypier.blend', 'Party_Pier', (-1010, -640, ZT))]
+    for fn, cid, loc in SOUTH:
+        append_coll(os.path.join(NEW, fn), cid, loc)
+    # ---------- 南岸街区肌理（广州塔这一侧）
+    SSY = (-420, -700, -980, -1260)
+    SSX = (-1200, -900, -600, -300, 0, 300, 600, 900, 1200)
+    for sx in SSX:
+        b = Builder('SS_AsphaltA', m['road']); b.box(sx, -900, ZT + 0.03, 22, 1700, 0.10); b.build(coll, root)
+    for sy in SSY:
+        b = Builder('SS_AsphaltB', m['road']); b.box(0, sy, ZT + 0.03, 2700, 22, 0.10); b.build(coll, root)
+    sav = [(-940, -460), (960, -500), (980, -1040), (-1010, -700), (0, -260)]
+    savoid = [(x - 140, x + 140, y - 140, y + 140) for x, y in sav]
+    IK.urban_fabric(coll, root, m, -2200, 2200, -1600, -140, avoid=savoid, seed=81, cell=84,
+                    hmin=9, hmax=40, streets_x=SSX, streets_y=SSY)
     # ---------- 海珠滨江：公园 + 道路 + 行道树
     road(coll, root, m, 0, -420, 9000, 26, 'RD_S1')
     road(coll, root, m, 0, -980, 9000, 22, 'RD_S2')
@@ -214,7 +233,7 @@ def main():
     K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
     K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
 
-    K.camera((470, -2160, 470), (470, 1180, 300), lens=42)
+    K.camera((470, -2260, 470), (470, 1180, 208), lens=42)
     K.settings(2400, 1000, samples=84, exposure=-0.16, look='AgX - High Contrast')
     out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
