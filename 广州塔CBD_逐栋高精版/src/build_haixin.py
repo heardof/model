@@ -13,6 +13,7 @@ from detail_lib import reset_scene, new_collection, add_root, Builder
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PANO = os.environ.get('CBD_PANO') == '1'
 
+ZT0 = 0.0
 L = 310.0            # 桥全长
 HALF = L / 2
 N = 62               # 纵向分段
@@ -194,6 +195,73 @@ def build():
         for k in range(6):                                  # 6 级台阶
             ap.box(x, y + sgn * (20 + k * 1.4), 6.4 - 0.36 * (k + 1), 13.0, 1.4, 0.36)
     ap.build(coll, root)
+    # ---------- 桥头：二沙岛侧小广场 / 塔侧接驳台阶 + 无障碍坡道
+    plaza = Builder('HX_Plaza', pave)
+    kerb = Builder('HX_Kerb', HM.pbr('HX_Kerb', (0.70, 0.69, 0.64), rough=0.8))
+    yE = HALF
+    for sgn, yy in ((1, 172), (-1, -168)):
+        x0 = deck_center(sgn * yE)
+        plaza.box(x0, yy, ZT0, 46, 26, 0.35)
+        # 广场铺装分格
+        for k in range(-2, 3):
+            kerb.box(x0 + k * 9, yy, ZT0 + 0.36, 0.12, 25.6, 0.03)
+        for k in range(-1, 2):
+            kerb.box(x0, yy + k * 8, ZT0 + 0.36, 45.6, 0.12, 0.03)
+    # 广场树池 + 长椅 + 灯柱
+    lampm = HM.pbr('HX_LampPost', (0.55, 0.56, 0.56), rough=0.4, metal=0.7)
+    bulb = HM.lit('HX_Bulb', (1.0, 0.84, 0.60), 3.0)
+    seat = HM.pbr('HX_Seat', (0.36, 0.26, 0.16), rough=0.6)
+    lamp = Builder('HX_Lamp', lampm); bl = Builder('HX_BulbB', bulb); st = Builder('HX_SeatB', seat)
+    planter = Builder('HX_Planter', HM.pbr('HX_Planter', (0.62, 0.60, 0.55), rough=0.85, bevel=0.0))
+    for sgn, yy in ((1, 172), (-1, -168)):
+        x0 = deck_center(sgn * yE)
+        for k in range(-2, 3):
+            px = x0 + k * 9.5
+            planter.box(px, yy + sgn * 9.5, ZT0 + 0.36, 3.6, 3.6, 0.55)
+            lamp.box(px, yy - sgn * 10.0, ZT0 + 0.36, 0.24, 0.24, 4.6)
+            bl.box(px, yy - sgn * 10.0, ZT0 + 4.9, 0.55, 0.55, 0.45)
+        for k in range(-1, 2):
+            st.box(x0 + k * 12.0, yy + sgn * 4.2, ZT0 + 0.42, 2.6, 0.55, 0.45)
+            st.box(x0 + k * 12.0, yy + sgn * 4.2, ZT0 + 0.86, 2.6, 0.10, 0.50)
+    lamp.build(coll, root); bl.build(coll, root); st.build(coll, root); planter.build(coll, root)
+    plaza.build(coll, root); kerb.build(coll, root)
+
+    # 无障碍坡道（塔侧，1:12，沿 x 向折返两次）
+    ramp = Builder('HX_Ramp', pave)
+    ramp_wall = Builder('HX_RampWall', HM.pbr('HX_RampWall', (0.80, 0.78, 0.72), rough=0.85, bevel=0.0))
+    yb = -HALF - 2
+    x1 = deck_center(-HALF) + 24
+    run = 7.0 * 12
+    seg = 6
+    for i in range(seg):
+        t0 = i / seg; t1 = (i + 1) / seg
+        xa = deck_center(-HALF) + (x1 - deck_center(-HALF)) * t0
+        xb = deck_center(-HALF) + (x1 - deck_center(-HALF)) * t1
+        za = 7.0 - 7.0 * t0; zb = 7.0 - 7.0 * t1
+        ramp.quad((xa, yb - 2.0, za), (xa, yb + 2.0, za), (xb, yb + 2.0, zb), (xb, yb - 2.0, zb))
+        ramp.quad((xa, yb - 2.0, za - 0.4), (xa, yb + 2.0, za - 0.4), (xb, yb + 2.0, zb - 0.4), (xb, yb - 2.0, zb - 0.4), flip=True)
+        for sy in (-1, 1):
+            ramp_wall.box((xa + xb) / 2, yb + sy * 2.15, min(za, zb) - 0.2, abs(xb - xa) + 0.1, 0.3, 1.1)
+    ramp.build(coll, root); ramp_wall.build(coll, root)
+
+    # 塔侧接驳台阶（10 级）
+    stp = Builder('HX_Steps', pave)
+    for k in range(10):
+        stp.box(deck_center(-HALF) + 6, yb - 2.0 - k * 1.4, 7.0 - 0.7 * (k + 1), 14.0, 1.4, 0.7)
+    stp.build(coll, root)
+
+    # ---------- 拱脚围堰：钢板桩环形围堰 + 抽水后的干施工坑
+    cof = Builder('HX_Coffer', HM.pbr('HX_Coffer', (0.42, 0.40, 0.36), rough=0.8))
+    for sgn in (-1, 1):
+        p = arch_pt(sgn * 0.985)
+        y = p[1]
+        w, d = 30.0, 24.0
+        for sx in (-1, 1):
+            cof.box(p[0] + sx * w / 2, y, -2.0, 1.6, d, 3.0)
+        for sy in (-1, 1):
+            cof.box(p[0], y + sy * d / 2, -2.0, w, 1.6, 3.0)
+    cof.build(coll, root)
+
     return coll, root
 
 
