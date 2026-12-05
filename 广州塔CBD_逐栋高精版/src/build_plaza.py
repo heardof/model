@@ -128,7 +128,7 @@ def main():
     K.area('Fill', (300, -270, 120), (0, 10, 70), 600000, (0.45, 0.60, 0.95), (140, 110))
     K.area('Rim', (90, 480, 200), (0, 20, 90), 1600000, (1.0, 0.55, 0.35), (110, 80))
     K.ground(16000, (0.055, 0.075, 0.042))
-    K.camera((0, -1150, 420), (0, 120, 40), lens=38)
+    K.camera((470, -780, 255), (0, 0, 22), lens=36)
     K.settings(1800, 1000, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
     out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + 'plaza.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)

@@ -23,6 +23,10 @@ def build_bridge():
 
     L = 1200.0     # 桥全长（y）
     W = 32.0       # 桥面宽
+    # 江面与两岸
+    wb = Builder('LB_River', HM.pbr('LB_Water2', (0.035, 0.09, 0.12), rough=0.36, metal=0.0))
+    wb.box(0, 0, -0.2, 760, 1500, 0.2)
+    wb.build(coll, root)
     # 桥面：主梁 + 人行道 + 栏杆 + 中央分隔
     dk = Builder('LB_Deck', deck)
     dk.box(0, 0, 12.0, W, L, 1.8)
@@ -39,6 +43,27 @@ def build_bridge():
     for x in (-15.6, 15.6):
         rl.box(x, 0, 15.2, 0.2, L, 0.2)
     rl.build(coll, root)
+    # 桥面边梁与照明灯柱
+    eg = Builder('LB_Edge', steel)
+    for sx in (-15.8, 15.8):
+        eg.box(sx, 0, 11.6, 0.7, L, 2.2)
+    eg.build(coll, root)
+    lm = Builder('LB_LampPost', steel)
+    lp = Builder('LB_LampHead', HM.lit('LB_LHead', (1.0, 0.82, 0.55), strength=1.1))
+    for y in range(-500, 581, 40):
+        for sx in (-15.0, 15.0):
+            lm.cylinder(sx, y, 14.1, 0.14, 5.4, seg=8)
+            lp.box(sx, y, 19.4, 0.5, 0.26, 0.12)
+    lm.build(coll, root); lp.build(coll, root)
+    # 中央分隔带与车道线
+    md = Builder('LB_Median', pave)
+    md.box(0, 0, 14.1, 1.6, L, 0.25)
+    md.build(coll, root)
+    ln = Builder('LB_Lane', HM.pbr('LB_White', (0.90, 0.90, 0.86), rough=0.6))
+    for y in range(-590, 591, 18):
+        ln.box(-9.0, y, 14.14, 0.18, 8.0, 0.02)
+        ln.box(9.0, y, 14.14, 0.18, 8.0, 0.02)
+    ln.build(coll, root)
     # 桥墩（4 组，水中 2 组）
     pr = Builder('LB_Pier', white)
     for y in (-330, -110, 110, 330):
@@ -87,7 +112,7 @@ def main():
     K.area('Fill', (300, -270, 100), (0, 10, 70), 600000, (0.45, 0.60, 0.95), (140, 110))
     K.area('Rim', (90, 480, 200), (0, 20, 90), 1600000, (1.0, 0.55, 0.35), (110, 80))
     K.ground(16000, (0.055, 0.075, 0.042))
-    K.camera((520, -760, 230), (0, 30, 70), lens=42)
+    K.camera((430, -620, 180), (0, 20, 58), lens=44)
     K.settings(1400, 1200, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
     out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + 'liede.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)

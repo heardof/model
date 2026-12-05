@@ -13,9 +13,9 @@ key = sys.argv[sys.argv.index('--') + 1]
 PANO = os.environ.get('CBD_PANO') == '1'
 CFG = {
  'xinghai': dict(coll='Xinghai_Hall', seed=97, size=(1600, 900),
-                 cam=((300, -520, 120), (0, 0, 30), 45)),
+                 cam=((165, -300, 74), (0, -8, 25), 58)),
  'gdmoa': dict(coll='GD_Museum', seed=98, size=(1400, 933),
-               cam=((260, -460, 100), (0, 0, 24), 48)),
+               cam=((175, -320, 72), (0, 0, 26), 54)),
 }
 
 
@@ -57,6 +57,16 @@ def build_xinghai():
             sh.quad((-20 + x0, 8 + y0, zf(x0, y0)), (-20 + x1, 8 + y0, zf(x1, y0)),
                     (-20 + x1, 8 + y1, zf(x1, y1)), (-20 + x0, 8 + y1, zf(x0, y1)))
     sh.build(coll, root)
+    # 壳体径向肋（顺坡向的钢肋，强化双曲面读感）
+    rb = Builder('XH_Rib', steel)
+    for i in range(0, NX + 1, 2):
+        x = -LX + 2 * LX * i / NX
+        ys = [(-LY + 2 * LY * j / NY) for j in range(NY + 1)]
+        for j in range(NY):
+            y0, y1 = ys[j], ys[j + 1]
+            rb.beam((-20 + x, 8 + y0, zf(x, y0) + 0.10), (-20 + x, 8 + y1, zf(x, y1) + 0.10),
+                    w=0.22, h=0.30)
+    rb.build(coll, root)
     # 壳体下缘封边（檐口带）
     rr = Builder('XH_Rim', white)
     for i in range(NX):

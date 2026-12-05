@@ -75,6 +75,22 @@ def build_shamian():
                 bal.box(x, y - side * (d / 2 + 1.2), 1.0 + 4.6, w * 0.6, 3.2, 0.4)
                 bal.box(x, y - side * (d / 2 + 2.9), 1.0 + 5.0, w * 0.6, 0.2, 0.9)
                 bal.build(coll, root)
+            # 檐口 + 女儿墙
+            cr = Builder('SM_%d%dz' % (side, i), trim)
+            cr.box(x, y, 1.0 + h, w + 1.4, d + 1.4, 0.55)
+            cr.box(x, y, 1.0 + h + 0.55, w, d, 0.85)
+            cr.build(coll, root)
+            # 三分之一做四坡红瓦屋顶
+            if i % 3 == 0:
+                rr = Builder('SM_%d%dr' % (side, i), roofm)
+                z0 = 1.0 + h + 1.4
+                hw, hd = w * 0.5, d * 0.5
+                tx, ty = hw * 0.45, hd * 0.35
+                rr.quad((x - hw, y - hd, z0), (x + hw, y - hd, z0), (x + tx, y - ty, z0 + 3.2), (x - tx, y - ty, z0 + 3.2))
+                rr.quad((x + hw, y + hd, z0), (x - hw, y + hd, z0), (x - tx, y + ty, z0 + 3.2), (x + tx, y + ty, z0 + 3.2))
+                rr.quad((x + hw, y - hd, z0), (x + hw, y + hd, z0), (x + tx, y + ty, z0 + 3.2), (x + tx, y - ty, z0 + 3.2))
+                rr.quad((x - hw, y + hd, z0), (x - hw, y - hd, z0), (x - tx, y - ty, z0 + 3.2), (x - tx, y + ty, z0 + 3.2))
+                rr.build(coll, root)
 
     # 沙面堂（教堂）：白墙 + 山墙 + 钟塔 + 尖顶
     chb = Builder('SM_Chapel', pale); chb.box(210, 0, 1.0, 46, 30, 14); chb.build(coll, root)
@@ -121,7 +137,7 @@ def main():
     K.area('Fill', (300, -170, 100), (0, 10, 70), 550000, (0.45, 0.60, 0.95), (140, 110))
     K.area('Rim', (90, 280, 140), (0, 20, 90), 1400000, (1.0, 0.55, 0.35), (110, 80))
     K.ground(16000, (0.055, 0.075, 0.042))
-    K.camera((0, -860, 265), (0, 10, 24), lens=38)
+    K.camera((270, -420, 82), (0, 0, 24), lens=44)
     K.settings(1600, 900, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
     out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + 'shamian.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
