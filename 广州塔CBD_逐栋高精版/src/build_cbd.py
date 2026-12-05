@@ -2,7 +2,8 @@ import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scene_kit as K
 import cbd_kit as C
-from detail_lib import reset_scene, new_collection, add_root
+from detail_lib import reset_scene, new_collection, add_root, Builder
+import hero_mat as HM
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 name = sys.argv[sys.argv.index('--') + 1]
@@ -25,6 +26,36 @@ def build_ifc():
             floor_h=4.2, band_th=0.34, mull_sp=3.4, diagrid=True, seed=11,
             podium=dict(w=92, d=82, h=24),
             crown=dict(type='flat'), plaza_pad=30)
+    # ---- 西塔细部：塔冠栏杆 / 屋面设备 / 桅杆 / 四角包边 / 入口雨棚
+    rail = Builder('IFC_CrownRail', m['metal'])
+    for i in range(56):
+        a = 2 * math.pi * i / 56
+        rail.box(23.0 * math.cos(a), 23.0 * math.sin(a), 441.2, 0.14, 0.14, 1.35)
+    for i in range(56):
+        a0 = 2 * math.pi * i / 56; a1 = 2 * math.pi * (i + 1) / 56
+        rail.beam((23.0 * math.cos(a0), 23.0 * math.sin(a0), 442.55),
+                  (23.0 * math.cos(a1), 23.0 * math.sin(a1), 442.55), 0.10, 0.10)
+    rail.build(coll, root)
+    eq = Builder('IFC_RoofEq', m['stone'])
+    eq.box(-9, 8, 441.3, 12, 8, 3.2); eq.box(6, -10, 441.3, 9, 7, 2.4)
+    eq.box(2, 12, 441.3, 6, 5, 1.8)
+    eq.build(coll, root)
+    mast = Builder('IFC_Mast', m['metal'])
+    mast.box(0, 0, 441.3, 2.2, 2.2, 14.0)
+    mast.box(0, 0, 452.0, 1.2, 1.2, 8.0)
+    for z in (448, 456, 462):
+        mast.box(0, 0, z, 4.2, 0.5, 0.5); mast.box(0, 0, z, 0.5, 4.2, 0.5)
+    mast.build(coll, root)
+    fin = Builder('IFC_CornerFin', m['metal'])
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            fin.beam((sx * 29.4, sy * 29.4, 22), (sx * 20.6, sy * 20.6, 441), 2.0, 2.0)
+    fin.build(coll, root)
+    can = Builder('IFC_Canopy', m['metal'])
+    can.box(0, -46, 9.6, 34, 12, 0.55)
+    for sx in (-12, -4, 4, 12):
+        can.box(sx, -50, 0, 0.8, 0.8, 9.6)
+    can.build(coll, root)
 
 
 def build_ctf():
@@ -40,6 +71,24 @@ def build_ctf():
             floor_h=4.3, band_th=0.30, mull_sp=3.2, fins=False, seed=12,
             podium=dict(w=104, d=92, h=22),
             crown=dict(type='fins', h=2.0, z_from=470), plaza_pad=30)
+    # ---- 东塔细部：冠部三级退台 / 屋顶设备 / 入口雨棚 / 塔冠环梁
+    st = Builder('CTF_CrownSteps', m['stone'])
+    for k, hw in enumerate((19.5, 17.0, 14.5, 12.0)):
+        st.box(0, 0, 530 + k * 1.6, hw * 2, hw * 2, 1.6)
+    st.build(coll, root)
+    ring = Builder('CTF_CrownRing', m['metal'])
+    for i in range(60):
+        a = 2 * math.pi * i / 60
+        ring.box(18.6 * math.cos(a), 18.6 * math.sin(a), 536.2, 0.16, 0.16, 1.1)
+    ring.build(coll, root)
+    eq2 = Builder('CTF_RoofEq', m['stone'])
+    eq2.box(-8, 7, 538.0, 10, 7, 2.6); eq2.box(7, -8, 538.0, 8, 6, 2.0)
+    eq2.build(coll, root)
+    can2 = Builder('CTF_Canopy', m['metal'])
+    can2.box(0, -52, 9.0, 38, 14, 0.60)
+    for sx in (-14, -5, 5, 14):
+        can2.box(sx, -56, 0, 0.9, 0.9, 9.0)
+    can2.build(coll, root)
 
 
 def build_citic():
