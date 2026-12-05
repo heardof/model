@@ -23,9 +23,9 @@ CFG = {
  'towerplaza': dict(coll='Tower_Plaza', seed=74, size=(1400, 933),
                     cam=((300, -560, 90), (0, 0, 30), 48)),
  'partypier': dict(coll='Party_Pier', seed=75, size=(1400, 933),
-                   cam=((330, -620, 90), (0, 0, 26), 45)),
+                   cam=((260, -820, 150), (-90, -10, 28), 48)),
  'chigang': dict(coll='Chigang_Pagoda', seed=76, size=(1000, 1400),
-                 cam=((120, -250, 46), (0, 0, 30), 52)),
+                 cam=((100, -168, 34), (0, 0, 15), 62)),
 }
 
 
