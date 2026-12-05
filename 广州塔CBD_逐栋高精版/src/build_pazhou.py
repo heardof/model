@@ -184,6 +184,15 @@ def build_pazhou():
     tr2 = Builder('PZ_Tree', green)
     for i in range(20):
         tr2.cylinder(-380 + i * 40, 260, 0, 1.2, 9 + (i % 3) * 2, seg=7, taper=0.3)
+    # 塔周树阵（两圈）
+    ring = Builder('PZP_Trees', HM.pbr('PZP_T', (0.12, 0.26, 0.10), rough=0.8))
+    for k in range(16):
+        a = 2*math.pi*k/16
+        ring.cylinder(22*math.cos(a), 22*math.sin(a), 0, 1.6, 7.5, seg=7, taper=0.35)
+    for k in range(12):
+        a = 2*math.pi*k/12 + 0.2
+        ring.cylinder(34*math.cos(a), 34*math.sin(a), 0, 1.8, 8.6, seg=7, taper=0.3)
+    ring.build(coll, root)
     tr2.build(coll, root)
     return coll, root
 
@@ -200,10 +209,10 @@ def main():
     K.ground(12000, (0.055, 0.075, 0.042))
     K.backdrop(cx=0, cy=-3800, span=9000, seed=37, height=90)
     if key == 'pazhoupark':
-        K.camera((170, -300, 66), (0, 0, 30), 55)
+        K.camera((95, -172, 40), (0, 0, 16), 60)
         K.settings(1000, 1400, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
     else:
-        K.camera((720, -820, 160), (0, 40, 40), 40)
+        K.camera((520, -900, 190), (0, 0, 32), 44)
         K.settings(2000, 900, samples=72, exposure=-0.24, look='AgX - Medium High Contrast')
     out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + key + '.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)

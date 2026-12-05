@@ -185,10 +185,25 @@ def build_lingnan():
     fl.box(0, 0, 0.02, 380, 300, 0.12)
     fl.build(coll, root)
     tr = Builder('LN_Tree', green)
-    for i in range(6):
-        for j in range(2):
-            tr.cylinder(-150 + i * 60, -110 + j * 220, 0, 1.3, 9 + (i % 2) * 2, seg=7, taper=0.3)
+    for i in range(9):
+        for j in range(4):
+            tr.cylinder(-160 + i * 40, -120 + j * 80, 0, 1.4, 9 + (i % 3), seg=7, taper=0.3)
     tr.build(coll, root)
+    # 北侧柱廊（12 柱 + 通长檐口）
+    co = Builder('LN_Colonnade', white)
+    for i in range(12):
+        co.box(-165 + i * 30, -152, 0, 1.1, 1.1, 7.2)
+    co.box(0, -152, 7.2, 350, 3.2, 1.4)
+    co.box(0, -152, 8.6, 352, 4.0, 0.4)
+    co.build(coll, root)
+    # 中央草坪与石缘
+    gr = Builder('LN_Lawn', green)
+    gr.box(0, -30, 0.16, 150, 90, 0.3)
+    gr.build(coll, root)
+    ed = Builder('LN_Edge', stone)
+    ed.box(0, -76, 0.1, 154, 2.0, 0.5)
+    ed.box(0, 16, 0.1, 154, 2.0, 0.5)
+    ed.build(coll, root)
     lp = Builder('LN_Lamp', litm)
     for i in range(10):
         lp.cylinder(-170 + i * 38, 0, 0, 0.16, 5.0, seg=8)
