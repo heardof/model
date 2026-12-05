@@ -134,7 +134,8 @@ def main():
              ('pano_stadium.blend', 'GZ_Stadium', (0, 4161, ZT - 0.8)),
              ('pano_xinghai.blend', 'Xinghai_Hall', (-760, 820, ZT - 0.8)),
              ('pano_gdmoa.blend', 'GD_Museum', (-430, 900, ZT - 0.8)),
-             ('pano_ersha_east.blend', 'Ersha_East', (-1290, 790, ZT - 0.8))]
+             ('pano_ersha_east.blend', 'Ersha_East', (-1290, 790, ZT - 0.8)),
+             ('pano_liede.blend', 'Liede_Bridge', (1450, 620, 0.0))]
     for fn, cid, loc in CIVIC:
         append_coll(os.path.join(NEW, fn), cid, loc)
     for fn, cid, loc in towers:
@@ -143,6 +144,7 @@ def main():
     # 海心沙看台改为本工程精细版（帆桅+拉索+8 级看台+水池）
     append_coll(os.path.join(NEW, 'pano_haixinsha.blend'), 'Haixinsha', (-380, 1080, ZT), scale=1.02)
     append_coll(os.path.join(NEW, 'pano_shamian.blend'), 'Shamian', (-2260, 560, 2.4), scale=1.0)
+    append_coll(os.path.join(NEW, 'pano_huangsha.blend'), 'Huangsha', (-2700, 520, 2.4), scale=1.0)
     append_coll(os.path.join(OLD, '04a_海心桥_488m.blend'), 'Haixin_Bridge', (60, 300, ZT), scale=0.55)
     append_coll(os.path.join(OLD, '04c_广州塔有轨电车站.blend'), 'Canton_Tram_Station', (0, 130, ZT), scale=1.0)
 
