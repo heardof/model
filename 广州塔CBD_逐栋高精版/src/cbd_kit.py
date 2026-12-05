@@ -54,7 +54,20 @@ def tower(coll, root, name, m, tiers, floor_h=4.2, band_th=0.30, mull_sp=3.2,
         ch = t.get('ch', 2.0)
         fn = prof_at(w0, d0, w1, d1, ch, z0, z1)
         p0, p1 = fn(z0), fn(z1)
-        gb.tapered(p0, p1, z0, z1, cap=(ti == len(tiers) - 1))
+        # 不透明内衬（阻挡玻璃壳体透光，避免边缘“鬼影”）
+        ins = Builder(name + '_In%d' % ti, m['spandrel'])
+        ccx = sum(q[0] for q in p0) / len(p0); ccy = sum(q[1] for q in p0) / len(p0)
+        p0i = [(ccx + (q[0] - ccx) * 0.94, ccy + (q[1] - ccy) * 0.94) for q in p0]
+        p1i = [(ccx + (q[0] - ccx) * 0.94, ccy + (q[1] - ccy) * 0.94) for q in p1]
+        ins.tapered(p0i, p1i, z0, z1, cap=True)
+        ins.build(coll, root)
+        if ti == len(tiers) - 1:
+            gb.tapered(p0, p1, z0, z1, cap=True)
+        else:
+            # 中间段顶部内缩 1% 封口，避免与上一段底面重叠产生透光鬼影
+            cx = sum(q[0] for q in p1) / len(p1); cy = sum(q[1] for q in p1) / len(p1)
+            p1s = [(cx + (q[0] - cx) * 0.99, cy + (q[1] - cy) * 0.99) for q in p1]
+            gb.tapered(p0, p1s, z0, z1, cap=True)
         floors = max(1, int(round((z1 - z0) / floor_h)))
         fh = (z1 - z0) / floors
         for k in range(floors + 1):
@@ -73,7 +86,7 @@ def tower(coll, root, name, m, tiers, floor_h=4.2, band_th=0.30, mull_sp=3.2,
             for k in range(cnt):
                 u = (k + 0.5) / cnt
                 x, y = a[0] + dx * u, a[1] + dy * u
-                mb.box(x + nx * 0.10, y + ny * 0.10, z0, 0.12, 0.12, z1 - z0)
+                mb.box(x - nx * 0.02, y - ny * 0.02, z0, 0.12, 0.12, z1 - z0)
         # 亮窗
         cols = max(4, int(max(w0, d0) / 5.0))
         lb.lit_panels(fn, z0, floors, fh, cols, ratio=lit_ratio * 0.28, seed=seed + ti * 17, warm=True, inset=0.05)
@@ -100,11 +113,14 @@ def tower(coll, root, name, m, tiers, floor_h=4.2, band_th=0.30, mull_sp=3.2,
                 if L < 1e-6:
                     continue
                 nx, ny = dy / L, -dx / L
+                cx0 = sum(q[0] for q in p0) / len(p0); cy0 = sum(q[1] for q in p0) / len(p0)
+                if (a[0] - cx0) * nx + (a[1] - cy0) * ny < 0:
+                    nx, ny = -nx, -ny     # 统一朝外
                 cnt = max(2, int(L / 2.4))
                 for k in range(cnt + 1):
                     u = k / cnt
-                    mb.box(a[0] + dx * u + nx * 0.35, a[1] + dy * u + ny * 0.35, fz0,
-                           0.22, 0.70, z1 - fz0)
+                    mb.box(a[0] + dx * u + nx * 0.16, a[1] + dy * u + ny * 0.16, fz0,
+                           0.18, 0.36, z1 - fz0)
 
     # 顶板
     top = tiers[-1]

@@ -37,7 +37,7 @@ def build_ctf():
                    dict(z0=300, z1=430, w0=57, d0=57, w1=51, d1=51, ch=6),
                    dict(z0=430, z1=496, w0=51, d0=51, w1=45, d1=45, ch=5),
                    dict(z0=496, z1=530, w0=45, d0=45, w1=39, d1=39, ch=4)],
-            floor_h=4.3, band_th=0.30, mull_sp=3.2, fins=True, seed=12,
+            floor_h=4.3, band_th=0.30, mull_sp=3.2, fins=False, seed=12,
             podium=dict(w=104, d=92, h=22),
             crown=dict(type='fins', h=2.0, z_from=470), plaza_pad=30)
 
