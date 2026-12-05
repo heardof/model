@@ -187,6 +187,9 @@ def main():
     fn()
     if not PANO and name in ('citic','prt','gs','lt'):
         DP.add_from_scene()
+    if not PANO and name in ('library','museum','stadium'):
+        import civic_pass
+        civic_pass.add(name)
     cam, city = CAM[name], CAM[name][4]
     K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
                      zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
