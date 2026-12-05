@@ -24,9 +24,10 @@ def build_bridge():
     L = 1200.0     # 桥全长（y）
     W = 32.0       # 桥面宽
     # 江面与两岸
-    wb = Builder('LB_River', HM.pbr('LB_Water2', (0.035, 0.09, 0.12), rough=0.36, metal=0.0))
-    wb.box(0, 0, -0.2, 760, 1500, 0.2)
-    wb.build(coll, root)
+    if not PANO:
+        wb = Builder('LB_River', HM.pbr('LB_Water2', (0.035, 0.09, 0.12), rough=0.36, metal=0.0))
+        wb.box(0, 0, -0.2, 760, 1500, 0.2)
+        wb.build(coll, root)
     # 桥面：主梁 + 人行道 + 栏杆 + 中央分隔
     dk = Builder('LB_Deck', deck)
     dk.box(0, 0, 12.0, W, L, 1.8)
