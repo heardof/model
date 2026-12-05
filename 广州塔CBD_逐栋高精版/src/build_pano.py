@@ -273,26 +273,55 @@ def main():
                 rx = 14.0 + 14.5 * k * k
             return rx, rx * 0.75
 
-        ring = Builder('TWR_RingLight', HM.lit('TWR_Ring', (0.72, 0.90, 1.0), 5.5))
-        colb = Builder('TWR_ColLight', HM.lit('TWR_Col', (1.0, 0.60, 0.34), 3.2))
+        # 6 段高度色带：青(底部) → 蓝 → 紫 → 品红 → 金 → 暖白(顶部)
+        ANCH = [((0.30, 0.98, 0.90), (0.06, 0.55, 0.60)),
+                ((0.22, 0.70, 1.00), (0.05, 0.30, 0.85)),
+                ((0.55, 0.38, 1.00), (0.28, 0.10, 0.82)),
+                ((0.95, 0.32, 0.82), (0.62, 0.08, 0.46)),
+                ((1.00, 0.55, 0.22), (0.72, 0.26, 0.04)),
+                ((1.00, 0.86, 0.66), (0.82, 0.56, 0.24)),
+                ((1.00, 0.94, 0.84), (0.92, 0.72, 0.42))]
+        NB = 14
+        BANDS = []
+        for i in range(NB):
+            t = i / (NB - 1) * (len(ANCH) - 1)
+            j = min(len(ANCH) - 2, int(t)); f = t - j
+            a, b = ANCH[j], ANCH[j + 1]
+            def lerp(u, v): return tuple(u[k] * (1 - f) + v[k] * f for k in range(3))
+            BANDS.append((lerp(a[0], b[0]), lerp(a[1], b[1])))
+        rings6 = [Builder('TWR_RingB%d' % i, HM.lit('TWR_RingB%d' % i, BANDS[i][0], 5.0)) for i in range(NB)]
+        cols6 = [Builder('TWR_ColB%d' % i, HM.lit('TWR_ColB%d' % i, BANDS[i][1], 3.6)) for i in range(NB)]
         NR, NC = 46, 24
         for i in range(NR):
             z = 8.0 + i * (444.0 / (NR - 1))
+            b = min(NB - 1, int(z / 454.0 * NB))
             rx, ry = twr_r(z)
             for k in range(NC):
                 a0 = 2 * math.pi * k / NC; a1 = 2 * math.pi * (k + 1) / NC
                 p0 = (rx * math.cos(a0), ry * math.sin(a0), ZT + z)
                 p1 = (rx * math.cos(a1), ry * math.sin(a1), ZT + z)
-                ring.beam(p0, p1, 0.16, 0.16)
+                rings6[b].beam(p0, p1, 0.16, 0.16)
         for k in range(NC):
             a = 2 * math.pi * k / NC + math.pi / NC
             for i in range(NR - 1):
                 z0 = 8.0 + i * (444.0 / (NR - 1)); z1 = 8.0 + (i + 1) * (444.0 / (NR - 1))
+                b = min(NB - 1, int(z0 / 454.0 * NB))
                 rx0, ry0 = twr_r(z0); rx1, ry1 = twr_r(z1)
-                colb.beam((rx0 * math.cos(a), ry0 * math.sin(a), ZT + z0),
-                          (rx1 * math.cos(a), ry1 * math.sin(a), ZT + z1), 0.11, 0.11)
-        ring.build(coll, root)
-        colb.build(coll, root)
+                cols6[b].beam((rx0 * math.cos(a), ry0 * math.sin(a), ZT + z0),
+                              (rx1 * math.cos(a), ry1 * math.sin(a), ZT + z1), 0.11, 0.11)
+        for g in rings6 + cols6:
+            g.build(coll, root)
+        # 沿江路灯串（南岸 / 二沙南岸 / 天河岸）
+        lamp = Builder('RIV_Lamp', HM.lit('RIV_Lamp', (1.0, 0.78, 0.46), 3.6))
+        for yy in (66, 374, 1174):
+            for x in range(-2200, 2201, 44):
+                lamp.box(x, yy, ZT + 6.2, 0.55, 0.55, 0.55)
+        lamp.build(coll, root)
+        # 猎德桥桥面灯线（两条沿桥长的连续灯带）
+        brid = Builder('LD_DeckLight', HM.lit('LD_DeckLight', (1.0, 0.80, 0.50), 3.4))
+        for sx in (-15.6, 15.6):
+            brid.box(1450 + sx, 620, ZT + 14.4, 0.22, 1200, 0.22)
+        brid.build(coll, root)
         # 摩天轮舱灯（按旧模型球舱位置布点）
         pod = Builder('TWR_PodLight', HM.lit('TWR_Pod', (1.0, 0.86, 0.55), 4.5))
         for o in bpy.data.objects:
