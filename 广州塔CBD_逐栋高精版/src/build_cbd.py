@@ -185,7 +185,7 @@ def _coll(name):
 def main():
     fn = BUILD[name]
     fn()
-    if not PANO and name in ('citic','prt','gs','lt'):
+    if name in ('citic','prt','gs','lt'):
         DP.add_from_scene()
     if not PANO and name in ('library','museum','stadium'):
         import civic_pass

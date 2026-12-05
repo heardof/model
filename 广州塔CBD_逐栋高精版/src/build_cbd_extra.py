@@ -94,8 +94,7 @@ def main():
     C.tower(coll, root, key.upper(), m, tiers=sp['tiers'], floor_h=4.2,
             band_th=0.30, mull_sp=3.2, diagrid=(key == 'yuexiu'), fins=(key in ('rfy', 'bank')),
             seed=sp['seed'], plaza=(not PANO), podium=sp['podium'], crown=sp['crown'])
-    if not PANO:
-        DP.add_from_scene()
+    DP.add_from_scene()
     K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
                      zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
     K.sun(energy=8.6, elev=23, az=-56, color=(1.0, 0.72, 0.48), angle=0.8)
