@@ -30,19 +30,49 @@ def build_xinghai():
     b = Builder('XH_Base', stone); b.box(0, 0, 0, 150, 110, 1.2); b.build(coll, root)
     # 玻璃门厅
     g = Builder('XH_Foyer', glass); g.box(-20, 8, 1.2, 96, 46, 15); g.build(coll, root)
-    # 竖向玻璃鳍
+    # 幕墙竖梃 + 横梁 + 入口雨棚
     f = Builder('XH_Fin', steel)
-    for i in range(14):
-        f.box(-62 + i * 7, -15.2, 1.2, 0.35, 0.35, 15)
+    for i in range(21):
+        f.box(-66 + i * 4.7, -15.2, 1.2, 0.28, 0.32, 15)
+        f.box(-66 + i * 4.7, 31.2, 1.2, 0.28, 0.32, 15)
+    for k in range(4):
+        f.box(-20, -15.25, 1.2 + 3.6 * k, 96, 0.3, 0.28)
     f.build(coll, root)
-    # 白色壳体屋面（半椭球，向江面倾斜）
+    cn = Builder('XH_Canopy', white); cn.box(-20, -18.5, 8.6, 60, 8, 0.5); cn.build(coll, root)
+    # 白色双曲壳屋面：横向波形（中段最高、两端下探），纵向向江面倾斜
     sh = Builder('XH_Shell', white)
-    C.ellipsoid(sh, -20, 8, 17.5, 58, 30, 20, seg=48, rings=16, zmin=1.0)
+    LX, LY = 58.0, 30.0     # 半长 / 半宽
+    H0, AMP = 17.4, 9.6     # 檐口基准高 / 波峰附加高
+    NX, NY = 32, 14
+    def zf(x, y):
+        u = x / LX
+        v = y / LY
+        base = H0 * (1 - 0.34 * v)          # 向 -y（江面）倾斜
+        w = math.cos(math.pi * 0.5 * u) ** 2  # 中段隆起
+        return base + AMP * w * (1 - v * v * 0.72)
+    for i in range(NX):
+        for j in range(NY):
+            x0 = -LX + 2 * LX * i / NX; x1 = -LX + 2 * LX * (i + 1) / NX
+            y0 = -LY + 2 * LY * j / NY; y1 = -LY + 2 * LY * (j + 1) / NY
+            sh.quad((-20 + x0, 8 + y0, zf(x0, y0)), (-20 + x1, 8 + y0, zf(x1, y0)),
+                    (-20 + x1, 8 + y1, zf(x1, y1)), (-20 + x0, 8 + y1, zf(x0, y1)))
     sh.build(coll, root)
-    # 壳体檐口
+    # 壳体下缘封边（檐口带）
     rr = Builder('XH_Rim', white)
-    C.ring_wall(rr, 56, 29, 50, 25, 15.5, 17.2, seg=48)
+    for i in range(NX):
+        x0 = -LX + 2 * LX * i / NX; x1 = -LX + 2 * LX * (i + 1) / NX
+        for yy, sgn in ((-LY, -1), (LY, 1)):
+            rr.quad((-20 + x0, 8 + yy, H0 - 2.2), (-20 + x1, 8 + yy, H0 - 2.2),
+                    (-20 + x1, 8 + yy, zf(x1, yy)), (-20 + x0, 8 + yy, zf(x0, yy)))
     rr.build(coll, root)
+    # 壳体天窗带（脊线玻璃条）
+    sk = Builder('XH_Skylight', glass)
+    for i in range(NX):
+        x0 = -LX + 2 * LX * i / NX; x1 = -LX + 2 * LX * (i + 1) / NX
+        y0, y1 = -6, 4
+        sk.quad((-20 + x0, 8 + y0, zf(x0, y0) + 0.06), (-20 + x1, 8 + y0, zf(x1, y0) + 0.06),
+                (-20 + x1, 8 + y1, zf(x1, y1) + 0.06), (-20 + x0, 8 + y1, zf(x0, y1) + 0.06))
+    sk.build(coll, root)
     # 侧翼排练厅
     w = Builder('XH_Wing', white); w.box(78, 6, 1.2, 34, 40, 12); w.build(coll, root)
     wg = Builder('XH_WingG', glass); wg.box(96, 6, 8.2, 0.4, 32, 4.2); wg.build(coll, root)
