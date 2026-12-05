@@ -82,6 +82,35 @@ def build_pazhoupark():
     for i in range(16):
         tr.cylinder(-300, -240 + i * 30, 0, 1.2, 8 + (i % 2) * 2, seg=7, taper=0.3)
     tr.build(coll, root)
+    # 塔周树阵（两圈，带树干与双层树冠）
+    ringT = Builder('PPK_RingTrunk', dark)
+    ringL = Builder('PPK_RingLeaf', grass)
+    spots = []
+    for k in range(18):
+        a = 2 * math.pi * k / 18
+        spots.append((22 * math.cos(a), 22 * math.sin(a), 1.0))
+    for k in range(14):
+        a = 2 * math.pi * k / 14 + 0.22
+        spots.append((34 * math.cos(a), 34 * math.sin(a), 1.1))
+    for (px, py, sc) in spots:
+        ringT.cylinder(px, py, 0, 0.42 * sc, 3.6 * sc, seg=6, taper=0.7)
+        ringL.cylinder(px, py, 2.6 * sc, 2.7 * sc, 5.8 * sc, seg=8, taper=0.12)
+        ringL.cylinder(px, py, 5.6 * sc, 1.8 * sc, 3.6 * sc, seg=8, taper=0.1)
+    ringT.build(coll, root)
+    ringL.build(coll, root)
+    # 环形步道
+    pth = Builder('PPK_RingPath', HM.pbr('PPK_Path2', (0.64, 0.60, 0.52), rough=0.75))
+    seg = 48
+    for k in range(seg):
+        a = 2 * math.pi * k / seg
+        pth.box(28.0 * math.cos(a), 28.0 * math.sin(a), 0.16, 3.9, 2.2, 0.06, rot=a + math.pi / 2)
+    pth.build(coll, root)
+    # 塔基四周石凳
+    bn = Builder('PPK_Bench', stone)
+    for k in range(8):
+        a = 2 * math.pi * k / 8 + math.pi / 8
+        bn.box(12.5 * math.cos(a), 12.5 * math.sin(a), 0.15, 3.2, 0.9, 0.45, rot=a)
+    bn.build(coll, root)
     return coll, root
 
 
@@ -184,15 +213,6 @@ def build_pazhou():
     tr2 = Builder('PZ_Tree', green)
     for i in range(20):
         tr2.cylinder(-380 + i * 40, 260, 0, 1.2, 9 + (i % 3) * 2, seg=7, taper=0.3)
-    # 塔周树阵（两圈）
-    ring = Builder('PZP_Trees', HM.pbr('PZP_T', (0.12, 0.26, 0.10), rough=0.8))
-    for k in range(16):
-        a = 2*math.pi*k/16
-        ring.cylinder(22*math.cos(a), 22*math.sin(a), 0, 1.6, 7.5, seg=7, taper=0.35)
-    for k in range(12):
-        a = 2*math.pi*k/12 + 0.2
-        ring.cylinder(34*math.cos(a), 34*math.sin(a), 0, 1.8, 8.6, seg=7, taper=0.3)
-    ring.build(coll, root)
     tr2.build(coll, root)
     return coll, root
 
@@ -209,7 +229,7 @@ def main():
     K.ground(12000, (0.055, 0.075, 0.042))
     K.backdrop(cx=0, cy=-3800, span=9000, seed=37, height=90)
     if key == 'pazhoupark':
-        K.camera((95, -172, 40), (0, 0, 16), 60)
+        K.camera((78, -138, 34), (0, 0, 18), 72)
         K.settings(1000, 1400, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
     else:
         K.camera((520, -900, 190), (0, 0, 32), 44)
