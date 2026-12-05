@@ -76,8 +76,8 @@ def tower(coll, root, name, m, tiers, floor_h=4.2, band_th=0.30, mull_sp=3.2,
                 mb.box(x + nx * 0.10, y + ny * 0.10, z0, 0.12, 0.12, z1 - z0)
         # 亮窗
         cols = max(4, int(max(w0, d0) / 5.0))
-        lb.lit_panels(fn, z0, floors, fh, cols, ratio=lit_ratio * 0.75, seed=seed + ti * 17, warm=True, inset=0.05)
-        cb.lit_panels(fn, z0, floors, fh, cols, ratio=lit_ratio * 0.35, seed=seed + ti * 31 + 7, warm=False, inset=0.05)
+        lb.lit_panels(fn, z0, floors, fh, cols, ratio=lit_ratio * 0.28, seed=seed + ti * 17, warm=True, inset=0.05)
+        cb.lit_panels(fn, z0, floors, fh, cols, ratio=lit_ratio * 0.12, seed=seed + ti * 31 + 7, warm=False, inset=0.05)
         if diagrid:
             segs = max(2, floors // 2)
             for i in range(segs):
@@ -304,7 +304,10 @@ def library(coll, root):
     bs.tapered(rounded_rect(126, 64, 18, seg=10), rounded_rect(118, 56, 16, seg=10), 0.0, 2.0, cap=True)
     bs.box(0, -32, 0.0, 34, 10, 2.0)
     bs.build(coll, root)
-    # 南馆：80 × 40，高 32
+    # 南馆：80 × 40，高 32，向东错开 78 m，形成"两册书"
+    DX = 78.0
+    def sh(p):
+        return [(x + DX, y) for x, y in p]
     gb2 = Builder('LIB_S_Glass', m['glass'])
     bb2 = Builder('LIB_S_Bands', m['metal'])
     z0, z1 = 0.0, 30.0
@@ -312,19 +315,19 @@ def library(coll, root):
         t = k / 7.0
         w = 78 - 8 * t
         d = 40 - 8 * t
-        p = rounded_rect(w, d, min(12.0, d * 0.4), seg=10)
+        p = sh(rounded_rect(w, d, min(12.0, d * 0.4), seg=10))
         bb2.profile_band(p, z0 + (z1 - z0) * k / 7.0, thick=0.5, height=0.4)
         nxt_w = 78 - 8 * (t + 1 / 7.0)
         nxt_d = 40 - 8 * (t + 1 / 7.0)
-        gb2.tapered(p, rounded_rect(nxt_w, nxt_d, min(12.0, nxt_d * 0.4), seg=10),
+        gb2.tapered(p, sh(rounded_rect(nxt_w, nxt_d, min(12.0, nxt_d * 0.4), seg=10)),
                     z0 + (z1 - z0) * k / 7.0, z0 + (z1 - z0) * (k + 1) / 7.0, cap=False)
     gb2.build(coll, root)
     bb2.build(coll, root)
     cp2 = Builder('LIB_S_Roof', m['white'])
-    cp2.tapered(rounded_rect(70, 32, 12, seg=10), rounded_rect(68, 30, 11, seg=10), z1, z1 + 1.0, cap=True)
+    cp2.tapered(sh(rounded_rect(70, 32, 12, seg=10)), sh(rounded_rect(68, 30, 11, seg=10)), z1, z1 + 1.0, cap=True)
     cp2.build(coll, root)
     bs2 = Builder('LIB_S_Base', m['stone'])
-    bs2.tapered(rounded_rect(84, 46, 13, seg=10), rounded_rect(78, 40, 12, seg=10), 0.0, 1.8, cap=True)
+    bs2.tapered(sh(rounded_rect(84, 46, 13, seg=10)), sh(rounded_rect(78, 40, 12, seg=10)), 0.0, 1.8, cap=True)
     bs2.build(coll, root)
     # 台阶、广场、树
     st = Builder('LIB_Steps', m['stone'])
@@ -363,6 +366,12 @@ def museum_crystal(coll, root):
     gf = Builder('MUS_Face', m['glass'])
     gf.box(0, -37.5, 6.0, 78, 0.5, 30, rot=0.0)
     gf.build(coll, root)
+    mf = Builder('MUS_Mull', m['metal'])
+    for k in range(26):
+        mf.box(-37.5 + k * 3.0, -37.9, 6.0, 0.34, 0.5, 30.0)
+    for k in range(7):
+        mf.box(0, -37.9, 6.0 + k * 4.6, 78, 0.5, 0.4)
+    mf.build(coll, root)
     # 红色内庭 / 屋顶
     rf = Builder('MUS_Roof', m['band'])
     rf.tapered(p1, [(x * 0.94 + 0.5, y * 0.94) for x, y in p1], z1, z1 + 0.5, cap=True)
