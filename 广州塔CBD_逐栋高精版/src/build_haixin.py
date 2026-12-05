@@ -1,0 +1,180 @@
+"""海心桥：2021 年建成的曲梁斜拱人行桥（“粤曲·水袖”）
+   主拱跨 198 m、拱顶约 60 m、桥面 8–13 m 变宽、S 形平面曲线、扇形斜拉索。
+   本地坐标：跨向沿 y（-155 二沙岛 → +155 广州塔岸），x 为桥宽方向。
+   用法：blender -b -P src/build_haixin.py   （CBD_PANO=1 出无环境版）
+"""
+import bpy, sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import scene_kit as K
+import cbd_kit as C
+import hero_mat as HM
+from detail_lib import reset_scene, new_collection, add_root, Builder
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PANO = os.environ.get('CBD_PANO') == '1'
+
+L = 310.0            # 桥全长
+HALF = L / 2
+N = 62               # 纵向分段
+ARCH_SPAN = 198.0    # 主拱跨
+ARCH_H = 58.0        # 拱顶高
+LEAN = 17.0           # 拱平面横向倾斜（拱顶向 +x 偏）
+
+
+def deck_center(y):
+    """桥面平面曲线：一条缓 S（水袖）"""
+    return 24.0 * math.sin(math.pi * (y + HALF) / L) - 6.0
+
+
+def deck_z(y):
+    """桥面竖曲线：中间起拱 3.2 m"""
+    t = y / HALF
+    return 7.0 + 3.2 * (1 - t * t)
+
+
+def deck_w(y):
+    t = abs(y) / HALF
+    return 13.0 - 5.0 * t * t
+
+
+def arch_pt(t):
+    """t∈[-1,1] 沿主拱；返回 (x, y, z)"""
+    y = t * ARCH_SPAN / 2 + 0.10 * ARCH_SPAN
+    z = ARCH_H * (1 - t * t * 0.94) + 6.0
+    x = LEAN * (1 - t * t)
+    return x, y, z
+
+
+def build():
+    coll = new_collection('Haixin_Bridge')
+    root = add_root('HX_ROOT', coll)
+    white = HM.pbr('HX_White', (0.94, 0.93, 0.90), rough=0.30, metal=0.15)
+    steel = HM.pbr('HX_Steel', (0.70, 0.72, 0.72), rough=0.28, metal=0.85)
+    deckm = HM.pbr('HX_Deck', (0.44, 0.44, 0.42), rough=0.72)
+    pave = HM.pbr('HX_Pave', (0.62, 0.61, 0.57), rough=0.78, bevel=0.0)
+    cablem = HM.pbr('HX_Cable', (0.86, 0.86, 0.84), rough=0.35, metal=0.6)
+    light = HM.lit('HX_Light', (1.0, 0.82, 0.58), 2.2)
+
+    # ---------- 桥面：S 曲线、变宽、竖曲线，逐段 quad 成板
+    dk = Builder('HX_Deck', deckm)
+    pv = Builder('HX_Pave', pave)
+    ys = [-HALF + i * L / N for i in range(N + 1)]
+    for i in range(N):
+        y0, y1 = ys[i], ys[i + 1]
+        x0, x1 = deck_center(y0), deck_center(y1)
+        w0, w1 = deck_w(y0) / 2, deck_w(y1) / 2
+        z0, z1 = deck_z(y0), deck_z(y1)
+        th = 0.9
+        # 桥面板（底面 + 顶面 + 两侧腹板）
+        dk.quad((x0 - w0, y0, z0 - th), (x0 + w0, y0, z0 - th),
+                (x1 + w1, y1, z1 - th), (x1 - w1, y1, z1 - th), flip=True)
+        pv.quad((x0 - w0 + 0.6, y0, z0 + 0.02), (x0 + w0 - 0.6, y0, z0 + 0.02),
+                (x1 + w1 - 0.6, y1, z1 + 0.02), (x1 - w1 + 0.6, y1, z1 + 0.02))
+        for sx in (-1, 1):
+            dk.quad((x0 + sx * w0, y0, z0 - th), (x0 + sx * w0, y0, z0),
+                    (x1 + sx * w1, y1, z1), (x1 + sx * w1, y1, z1 - th), flip=(sx < 0))
+    dk.build(coll, root)
+    pv.build(coll, root)
+
+    # ---------- 栏杆：立柱 + 双道扶手 + 底部灯带
+    rl = Builder('HX_Rail', steel)
+    gl = Builder('HX_Light', light)
+    for i in range(0, N + 1):
+        y = ys[i]
+        x = deck_center(y); w = deck_w(y) / 2; z = deck_z(y)
+        for sx in (-1, 1):
+            rl.box(x + sx * (w + 0.12), y, z + 0.05, 0.12, 0.12, 1.25)
+    # 通长扶手：沿曲线分段折线
+    for sx in (-1, 1):
+        for i in range(N):
+            y0, y1 = ys[i], ys[i + 1]
+            x0 = deck_center(y0) + sx * (deck_w(y0) / 2 + 0.12)
+            x1 = deck_center(y1) + sx * (deck_w(y1) / 2 + 0.12)
+            z0 = deck_z(y0) + 1.30; z1 = deck_z(y1) + 1.30
+            rl.beam((x0, y0, z0), (x1, y1, z1), 0.10, 0.10)
+            z0 = deck_z(y0) + 0.72; z1 = deck_z(y1) + 0.72
+            rl.beam((x0, y0, z0), (x1, y1, z1), 0.07, 0.07)
+    for i in range(N):
+        y0, y1 = ys[i], ys[i + 1]
+        for sx in (-1, 1):
+            x0 = deck_center(y0) + sx * (deck_w(y0) / 2 - 0.02)
+            x1 = deck_center(y1) + sx * (deck_w(y1) / 2 - 0.02)
+            gl.box((x0 + x1) / 2, (y0 + y1) / 2, deck_z(y0) - 0.02, 0.10, abs(y1 - y0) * 0.9, 0.08)
+    rl.build(coll, root)
+    gl.build(coll, root)
+
+    # ---------- 主拱：斜拱 loft（方箱截面，沿曲线 26 段）
+    an = 26
+    ard = Builder('HX_Arch', white)
+    for i in range(an):
+        t0 = -1 + 2 * i / an; t1 = -1 + 2 * (i + 1) / an
+        p0 = arch_pt(t0); p1 = arch_pt(t1)
+        s0 = 1.55 - 0.55 * abs(t0)     # 拱脚粗、拱顶细
+        s1 = 1.55 - 0.55 * abs(t1)
+        d0 = 2.2 - 0.9 * abs(t0)
+        d1 = 2.2 - 0.9 * abs(t1)
+        ard.tapered([(p0[0] - s0, p0[1] - d0), (p0[0] + s0, p0[1] - d0),
+                     (p0[0] + s0, p0[1] + d0), (p0[0] - s0, p0[1] + d0)],
+                    [(p1[0] - s1, p1[1] - d1), (p1[0] + s1, p1[1] - d1),
+                     (p1[0] + s1, p1[1] + d1), (p1[0] - s1, p1[1] + d1)],
+                    p0[2], p1[2], cap=False)
+    # 拱脚：两个混凝土基座（落在岸/水中承台）
+    for sgn in (-1, 1):
+        p = arch_pt(sgn * 0.985)
+        ard.box(p[0], p[1], 0, 7.5, 9.0, p[2] * 0.55)
+        ard.box(deck_center(p[1]), p[1], 0, 11.0, 13.0, 4.0)
+    ard.build(coll, root)
+
+    # ---------- 斜拉索：拱身向两侧桥面呈扇形（每侧 17 根）
+    cb = Builder('HX_Cable', cablem)
+    for k in range(17):
+        t = -0.86 + 1.72 * k / 16
+        p = arch_pt(t)
+        yd = p[1]
+        for sx in (-1, 1):
+            xe = deck_center(yd) + sx * (deck_w(yd) / 2 - 0.25)
+            ze = deck_z(yd) + 0.10
+            cb.beam((p[0] + sx * 1.1, yd, p[2] - 1.2), (xe, yd, ze), 0.11, 0.11)
+    cb.build(coll, root)
+
+    # ---------- 桥墩：两座 V 形水中墩 + 承台
+    pr = Builder('HX_Pier', white)
+    for sgn in (-1, 1):
+        y = sgn * 66
+        x = deck_center(y)
+        pr.box(x, y, -1.0, 9.0, 7.0, deck_z(y) - 2.2)     # 墩身
+        for sx in (-1, 1):
+            pr.beam((x + sx * 3.0, y - 3.2, deck_z(y) - 2.0), (x + sx * 1.4, y, deck_z(y) - 0.9), 1.4, 1.2)
+        pr.box(x, y, -1.6, 15.0, 12.0, 1.2)                # 承台
+    pr.build(coll, root)
+
+    # ---------- 两端引桥 / 桥头台阶
+    ap = Builder('HX_Approach', pave)
+    for sgn in (-1, 1):
+        y = sgn * (HALF - 10)
+        x = deck_center(y)
+        ap.box(x, y + sgn * 10, 6.4, 13.0, 20.0, 0.9)      # 引桥板
+        for k in range(6):                                  # 6 级台阶
+            ap.box(x, y + sgn * (20 + k * 1.4), 6.4 - 0.36 * (k + 1), 13.0, 1.4, 0.36)
+    ap.build(coll, root)
+    return coll, root
+
+
+def main():
+    reset_scene()
+    coll, root = build()
+    K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
+                     zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
+    K.sun(energy=8.6, elev=23, az=-56, color=(1.0, 0.72, 0.48), angle=0.8)
+    K.area('Key', (-160, -360, 220), (0, 0, 40), 900000, (1.0, 0.78, 0.56), (160, 110))
+    K.area('Fill', (220, -180, 80), (0, 10, 40), 420000, (0.45, 0.60, 0.95), (130, 100))
+    K.area('Rim', (80, 320, 160), (0, 10, 60), 900000, (1.0, 0.55, 0.35), (100, 80))
+    K.ground(9000, (0.055, 0.075, 0.042))
+    K.camera((330, -520, 150), (0, 20, 34), lens=52)
+    K.settings(1400, 1200, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
+    out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + 'haixin.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=out)
+    print('SAVED', out, len(bpy.data.objects))
+
+
+main()
