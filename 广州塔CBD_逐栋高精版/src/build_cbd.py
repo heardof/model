@@ -2,6 +2,7 @@ import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scene_kit as K
 import cbd_kit as C
+import detail_pass as DP
 from detail_lib import reset_scene, new_collection, add_root, Builder
 import hero_mat as HM
 
@@ -184,6 +185,8 @@ def _coll(name):
 def main():
     fn = BUILD[name]
     fn()
+    if not PANO and name in ('citic','prt','gs','lt'):
+        DP.add_from_scene()
     cam, city = CAM[name], CAM[name][4]
     K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
                      zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
