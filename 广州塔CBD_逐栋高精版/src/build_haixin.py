@@ -137,6 +137,43 @@ def build():
             cb.beam((p[0] + sx * 1.1, yd, p[2] - 1.2), (xe, yd, ze), 0.11, 0.11)
     cb.build(coll, root)
 
+    # ---------- 桥面细部：玻璃栏板分格 + 铺装横向拼缝 + 盲道
+    gls = HM.glass('HX_GlassPanel', base=(0.30, 0.36, 0.39), rough=0.05, tint=(0.10, 0.12, 0.14), glow=0.06)
+    gp = Builder('HX_GlassPanel', gls)
+    seam = Builder('HX_Seam', HM.pbr('HX_Seam', (0.30, 0.30, 0.29), rough=0.9))
+    tact = Builder('HX_Tactile', HM.pbr('HX_Tactile', (0.72, 0.62, 0.30), rough=0.75))
+    for i in range(N):
+        y0, y1 = ys[i], ys[i + 1]
+        x0, x1 = deck_center(y0), deck_center(y1)
+        w0, w1 = deck_w(y0) / 2, deck_w(y1) / 2
+        z0, z1 = deck_z(y0), deck_z(y1)
+        for sx in (-1, 1):
+            gp.quad((x0 + sx * (w0 - 0.10), y0, z0 + 0.18), (x0 + sx * (w0 - 0.10), y0, z0 + 1.08),
+                    (x1 + sx * (w1 - 0.10), y1, z1 + 1.08), (x1 + sx * (w1 - 0.10), y1, z1 + 0.18),
+                    flip=(sx > 0))
+        seam.box((x0 + x1) / 2, (y0 + y1) / 2, z0 + 0.015, deck_w(y0) - 1.6, 0.06, 0.012)
+        tact.box((x0 + x1) / 2 - 1.2, (y0 + y1) / 2, z0 + 0.02, 0.30, abs(y1 - y0) * 0.96, 0.02)
+    gp.build(coll, root); seam.build(coll, root); tact.build(coll, root)
+
+    # ---------- 拱肋加劲肋 + 索锚节点板 + 拱顶连续灯带
+    rib = Builder('HX_Rib', white)
+    node = Builder('HX_Node', steel)
+    arc_l = Builder('HX_ArchLight', HM.lit('HX_ArchLight', (1.0, 0.86, 0.62), 2.6))
+    for i in range(an):
+        t0 = -1 + 2 * i / an; t1 = -1 + 2 * (i + 1) / an
+        p0 = arch_pt(t0); p1 = arch_pt(t1)
+        s0 = 1.55 - 0.55 * abs(t0); s1 = 1.55 - 0.55 * abs(t1)
+        for sx in (-1, 1):
+            rib.beam((p0[0] + sx * (s0 + 0.10), p0[1] - 0.9, p0[2] + 0.15),
+                     (p1[0] + sx * (s1 + 0.10), p1[1] - 0.9, p1[2] + 0.15), 0.14, 0.34)
+        arc_l.box((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2 + 1.05, 0.14, abs(p1[1] - p0[1]) * 0.96, 0.10)
+    for k in range(17):
+        t = -0.86 + 1.72 * k / 16
+        p = arch_pt(t)
+        for sx in (-1, 1):
+            node.box(p[0] + sx * 1.25, p[1], p[2] - 1.25, 0.55, 0.75, 1.5)
+    rib.build(coll, root); node.build(coll, root); arc_l.build(coll, root)
+
     # ---------- 桥墩：两座 V 形水中墩 + 承台
     pr = Builder('HX_Pier', white)
     for sgn in (-1, 1):
