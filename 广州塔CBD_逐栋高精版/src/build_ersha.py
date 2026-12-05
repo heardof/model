@@ -115,12 +115,45 @@ def build_gdmoa():
     lr = Builder('GM_LanternR', white); lr.box(0, 0, 28.2, 44, 28, 0.6); lr.build(coll, root)
     # 侧翼展厅
     w = Builder('GM_Wing', white); w.box(66, -6, 0, 42, 44, 16); w.build(coll, root)
+    # 檐口分层：三道通长白色檐带 + 竖向百叶收头
+    bd = Builder('GM_Band', white)
+    for zz in (8.0, 16.0, 24.0):
+        bd.box(0, 0, zz, 92, 62, 0.7)
+    bd.build(coll, root)
+    # 屋顶百叶（采光亭上方，避开直射）
+    lv = Builder('GM_Louver', stone)
+    for k in range(12):
+        lv.box(-18 + k * 3.2, 0, 28.25, 0.5, 24, 0.9, rot=0.3)
+    lv.build(coll, root)
+    # 东侧展厅：横向窗带 + 入口门斗
+    wg = Builder('GM_WingGlass', glass)
+    for k in range(3):
+        wg.box(66, -28.4, 3.4 + k * 4.6, 40, 0.4, 3.0)
+    wg.build(coll, root)
+    wp = Builder('GM_WingPorch', white); wp.box(66, -33, 0, 20, 10, 6.2); wp.build(coll, root)
+    # 入口坡道（无障碍）+ 两侧挡墙
+    rm = Builder('GM_Ramp', stone)
+    for k in range(12):
+        rm.box(-26, -40 - k * 2.2, 0, 12, 2.2, 0.12 + (11 - k) * 0.1)
+    rm.build(coll, root)
+    rw = Builder('GM_RampWall', white)
+    rw.box(-32.4, -53, 0, 0.5, 26, 1.4); rw.box(-19.6, -53, 0, 0.5, 26, 1.4)
+    rw.build(coll, root)
+    # 雕塑庭院：矮墙 + 3 座雕塑
+    cw = Builder('GM_CourtWall', stone); cw.box(-70, -60, 0, 60, 0.6, 1.2); cw.build(coll, root)
+    sc = Builder('GM_Sculpt', HM.pbr('GM_Sc', (0.30, 0.32, 0.34), rough=0.4, metal=0.5))
+    sc.cylinder(-86, -72, 0, 1.1, 5.2, seg=12, taper=0.4)
+    sc.cylinder(-70, -78, 0, 2.4, 0.6, seg=16)
+    sc.box(-54, -74, 0, 1.2, 1.2, 4.4, rot=0.4)
+    sc.build(coll, root)
     # 广场与台阶
-    p = Builder('GM_Plaza', stone); p.box(0, -60, 0, 220, 60, 0.3); p.build(coll, root)
+    p = Builder('GM_Plaza', stone); p.box(0, -60, 0, 260, 90, 0.3); p.build(coll, root)
     st = Builder('GM_Step', stone)
     for k in range(5):
         st.box(0, -44 - k * 2.4, 0, 70 - k * 5, 2.4, 1.4 - k * 0.2)
     st.build(coll, root)
+    # 标识墙
+    sg = Builder('GM_Sign', red); sg.box(-104, -96, 0, 26, 1.2, 3.2); sg.build(coll, root)
     return coll, root
 
 
