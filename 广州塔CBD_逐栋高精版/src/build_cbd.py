@@ -187,7 +187,7 @@ def main():
     fn()
     if name in ('citic','prt','gs','lt'):
         DP.add_from_scene()
-    if not PANO and name in ('library','museum','stadium'):
+    if name in ('library','museum','stadium'):
         import civic_pass
         civic_pass.add(name)
     cam, city = CAM[name], CAM[name][4]

@@ -143,6 +143,10 @@ def main():
         append_coll(os.path.join(OLD, fn), cid, (loc[0], loc[1], ZT))
 
     # 海心沙看台改为本工程精细版（帆桅+拉索+8 级看台+水池）
+    for _fn, _cn, _loc in (('pano_library.blend','LIB_DET',(-350,2510,ZT-0.8)),
+                          ('pano_museum.blend','MUS_DET',(620,2620,ZT-0.8)),
+                          ('pano_stadium.blend','ST_DET',(0,4161,ZT-0.8))):
+        append_coll(os.path.join(NEW, _fn), _cn, _loc)
     append_coll(os.path.join(NEW, 'pano_haixinsha.blend'), 'Haixinsha', (-380, 1080, ZT), scale=1.02)
     append_coll(os.path.join(NEW, 'pano_shamian.blend'), 'Shamian', (-2260, 560, 2.4), scale=1.0)
     append_coll(os.path.join(NEW, 'pano_haixin.blend'), 'Haixin_Bridge', (-72, 222, ZT), scale=1.0)
