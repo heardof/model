@@ -261,6 +261,50 @@ def main():
                     v = n.inputs['Emission Strength'].default_value
                     if v and v > 0.2:
                         n.inputs['Emission Strength'].default_value = v * 3.2
+        # ---------- 广州塔夜景灯：46 道环梁灯带 + 24 根钢柱描边 + 摩天轮舱灯 + 天线航空灯
+        def twr_r(z):
+            t = max(0.0, min(1.0, z / 454.0))
+            tw = 0.62
+            if t < tw:
+                k = (t - tw) / tw
+                rx = 14.0 + 26.3 * k * k
+            else:
+                k = (t - tw) / (1.0 - tw)
+                rx = 14.0 + 14.5 * k * k
+            return rx, rx * 0.75
+
+        ring = Builder('TWR_RingLight', HM.lit('TWR_Ring', (0.72, 0.90, 1.0), 5.5))
+        colb = Builder('TWR_ColLight', HM.lit('TWR_Col', (1.0, 0.60, 0.34), 3.2))
+        NR, NC = 46, 24
+        for i in range(NR):
+            z = 8.0 + i * (444.0 / (NR - 1))
+            rx, ry = twr_r(z)
+            for k in range(NC):
+                a0 = 2 * math.pi * k / NC; a1 = 2 * math.pi * (k + 1) / NC
+                p0 = (rx * math.cos(a0), ry * math.sin(a0), ZT + z)
+                p1 = (rx * math.cos(a1), ry * math.sin(a1), ZT + z)
+                ring.beam(p0, p1, 0.16, 0.16)
+        for k in range(NC):
+            a = 2 * math.pi * k / NC + math.pi / NC
+            for i in range(NR - 1):
+                z0 = 8.0 + i * (444.0 / (NR - 1)); z1 = 8.0 + (i + 1) * (444.0 / (NR - 1))
+                rx0, ry0 = twr_r(z0); rx1, ry1 = twr_r(z1)
+                colb.beam((rx0 * math.cos(a), ry0 * math.sin(a), ZT + z0),
+                          (rx1 * math.cos(a), ry1 * math.sin(a), ZT + z1), 0.11, 0.11)
+        ring.build(coll, root)
+        colb.build(coll, root)
+        # 摩天轮舱灯（按旧模型球舱位置布点）
+        pod = Builder('TWR_PodLight', HM.lit('TWR_Pod', (1.0, 0.86, 0.55), 4.5))
+        for o in bpy.data.objects:
+            if o.name.startswith('摩天轮_球舱'):
+                w = o.matrix_world.translation
+                pod.box(w.x, w.y, w.z, 2.0, 2.0, 2.0)
+        pod.build(coll, root)
+        # 天线航空障碍灯（红闪点）
+        beacon = Builder('TWR_Beacon', HM.lit('TWR_Beacon', (1.0, 0.12, 0.06), 6.0))
+        for z in (566.0, 590.0, 598.0):
+            beacon.box(0, 0, ZT + z, 2.2, 2.2, 2.2)
+        beacon.build(coll, root)
         for o in bpy.data.objects:
             if o.type == 'LIGHT':
                 o.visible_camera = False
