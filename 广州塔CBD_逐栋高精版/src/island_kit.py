@@ -245,6 +245,9 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
                for i in range(len(pal))]
     roofs = [Builder('UF_Roof_%d' % i, pal[i]) for i in range(len(pal))]
     glow = Builder('UF_Win', HM.lit('UF_Glow', (1.0, 0.72, 0.44), 2.0))
+    winG = Builder('UF_WinGlass', HM.pbr('UF_WG', (0.055, 0.075, 0.085), rough=0.12, metal=0.2,
+                                         emission=(0.02, 0.025, 0.03), strength=0.15))
+    pilG = Builder('UF_Pilaster', HM.pbr('UF_PL', (0.72, 0.70, 0.64), rough=0.75, bevel=0.01))
     ny = int((y1 - y0) // cell); nx = int((x1 - x0) // cell)
     for i in range(nx):
         for j in range(ny):

@@ -27,27 +27,47 @@ def build_huangsha():
     green = HM.pbr('HS_Green', (0.16, 0.30, 0.16), rough=0.7)
     pave = HM.pbr('HS_Pave', (0.62, 0.60, 0.55), rough=0.75)
 
-    # ---- 白天鹅宾馆：白色板楼 30 层 + 裙房 + 江畔平台
-    b = Builder('HS_SwanTower', white)
-    b.box(0, 0, 0, 46, 30, 96)
-    b.build(coll, root)
-    # 立面竖线（白色遮阳板）
-    f = Builder('HS_SwanFin', pale)
-    for i in range(11):
-        f.box(-23 + i * 4.6, -15.4, 0, 2.2, 1.4, 96)
-    for i in range(7):
-        f.box(23.4, -12 + i * 4.2, 0, 1.4, 2.2, 96)
-    f.build(coll, root)
-    # 分段窗带
-    g = Builder('HS_SwanGlass', glass)
-    for k in range(24):
-        g.box(0, -15.9, 4 + k * 3.8, 42, 0.6, 2.4)
-    g.build(coll, root)
-    # 裙房与平台
-    p = Builder('HS_SwanPod', white); p.box(0, 6, 0, 70, 40, 12); p.build(coll, root)
-    pg = Builder('HS_SwanPodG', glass); pg.box(0, -14.4, 0, 66, 0.5, 9); pg.build(coll, root)
-    dk = Builder('HS_SwanDeck', pave); dk.box(0, -36, 0, 110, 34, 1.2); dk.build(coll, root)
-
+    # ---- 白天鹅宾馆：30 层横向板带 + 凹进玻璃带 + 弧形裙房 + 江畔泳池
+    b = Builder('HS_SwanCore', white); b.box(0, 0, 0, 46, 30, 96); b.build(coll, root)
+    # 30 道出挑板带（每层 3.2 m，板厚 1.0、挑出 0.7）
+    bd = Builder('HS_SwanBand', white)
+    gl = Builder('HS_SwanGlass2', glass)
+    for f in range(30):
+        z = f * 3.2
+        bd.box(0, 0, z, 47.4, 31.4, 1.0)
+        bd.box(0, -16.2, z + 0.2, 46, 1.4, 0.9)   # 南向遮阳眉
+    gl.box(0, 0, z + 1.0, 46, 30, 2.2)
+    bd.build(coll, root); gl.build(coll, root)
+    # 角部实墙（白）
+    cp = Builder('HS_SwanPier', white)
+    for sx in (-23, 23):
+        for sy in (-15, 15):
+            cp.box(sx, sy, 0, 3.2, 3.2, 96)
+    cp.build(coll, root)
+    # 顶部设备层 + 屋顶标识板
+    tp = Builder('HS_SwanTop', white); tp.box(0, 0, 96, 40, 26, 4.2); tp.build(coll, root)
+    sg = Builder('HS_SwanSign', HM.lit('HS_Sign', (0.95, 0.90, 0.80), strength=2.2))
+    sg.box(0, -14.6, 96.6, 34, 0.5, 2.4); sg.build(coll, root)
+    # 弧形裙房（三段椭圆环）+ 入口雨棚
+    pod = Builder('HS_SwanPod2', white)
+    C.ring_wall(pod, 46, 30, 34, 22, 0, 12, seg=40)
+    pod.build(coll, root)
+    pg = Builder('HS_SwanPodG2', glass)
+    C.ring_wall(pg, 44, 28, 40, 25, 0.8, 10.5, seg=40)
+    pg.build(coll, root)
+    cn = Builder('HS_SwanCanopy', white); cn.box(0, -34, 9.4, 40, 16, 0.6); cn.build(coll, root)
+    # 门厅柱廊
+    cl = Builder('HS_SwanCol', pale)
+    for k in range(9):
+        cl.cylinder(-18 + k * 4.5, -30, 0, 0.7, 9.4, seg=10)
+    cl.build(coll, root)
+    # 江畔平台 + 泳池 + 躺椅
+    dk = Builder('HS_SwanDeck2', pave); dk.box(0, -46, 0, 120, 40, 1.2); dk.build(coll, root)
+    pl = Builder('HS_SwanPool', water); pl.box(0, -50, 1.2, 56, 22, 0.4); pl.build(coll, root)
+    pr = Builder('HS_SwanPoolRim', white)
+    pr.box(0, -61.6, 1.2, 58, 1.0, 0.9); pr.box(0, -38.4, 1.2, 58, 1.0, 0.9)
+    pr.box(-28.6, -50, 1.2, 1.0, 24, 0.9); pr.box(28.6, -50, 1.2, 1.0, 24, 0.9)
+    pr.build(coll, root)
     # ---- 黄沙水产市场：6 排档口 + 蓝色篷布 + 泡沫箱
     for r in range(4):
         for k in range(6):
