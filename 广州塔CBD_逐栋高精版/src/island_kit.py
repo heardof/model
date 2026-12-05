@@ -245,7 +245,7 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
                for i in range(len(pal))]
     roofs = [Builder('UF_Roof_%d' % i, pal[i]) for i in range(len(pal))]
     glow = Builder('UF_Win', HM.lit('UF_Glow', (1.0, 0.72, 0.44), 2.0))
-    winG = Builder('UF_WinGlass', HM.pbr('UF_WG', (0.055, 0.075, 0.085), rough=0.12, metal=0.2,
+    winG = Builder('UF_WinGlass', HM.pbr('UF_WG', (0.085, 0.105, 0.120), rough=0.10, metal=0.25,
                                          emission=(0.02, 0.025, 0.03), strength=0.15))
     pilG = Builder('UF_Pilaster', HM.pbr('UF_PL', (0.72, 0.70, 0.64), rough=0.75, bevel=0.01))
     ny = int((y1 - y0) // cell); nx = int((x1 - x0) // cell)
@@ -273,6 +273,21 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
             rot = rnd.uniform(-0.10, 0.10)
             k = rnd.randrange(len(pal))
             groups[k].box(cx, cy, 3.2, w, d, h, rot=rot)
+            # 立面窗列：四向各排竖向玻璃条（读成开窗/窗墙，避免纯色盒子）
+            ca, sa = math.cos(rot), math.sin(rot)
+            nwx = max(2, int(w / 8.5)); nwy = max(2, int(d / 8.5))
+            wh = h * 0.80
+            for s in (1, -1):
+                for t in range(nwx):
+                    ly = -d * 0.42 + (t + 0.5) * (d * 0.84) / nwx
+                    px, py = s * (w * 0.5 + 0.05), ly
+                    winG.box(cx + px * ca - py * sa, cy + px * sa + py * ca, 3.2 + h * 0.11,
+                             0.10, d * 0.84 / nwx * 0.52, wh, rot=rot)
+                for t in range(nwy):
+                    lx = -w * 0.42 + (t + 0.5) * (w * 0.84) / nwy
+                    px, py = lx, s * (d * 0.5 + 0.05)
+                    winG.box(cx + px * ca - py * sa, cy + px * sa + py * ca, 3.2 + h * 0.11,
+                             w * 0.84 / nwy * 0.52, 0.10, wh, rot=rot)
             trims_g[k].box(cx, cy, 3.2 + h, w * 0.94, d * 0.94, 1.1, rot=rot)
             if rnd.random() < 0.45:
                 roofs[rnd.randrange(len(pal))].box(cx, cy, 3.2 + h + 1.7, w * 0.82, d * 0.82, 2.4, rot=rot)
@@ -287,3 +302,4 @@ def urban_fabric(coll, root, m, x0, x1, y0, y1, avoid=(), seed=61, cell=78, hmin
     for r in roofs:
         r.build(coll, root)
     glow.build(coll, root)
+    winG.build(coll, root)
