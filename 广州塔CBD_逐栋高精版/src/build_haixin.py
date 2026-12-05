@@ -54,7 +54,7 @@ def build():
     deckm = HM.pbr('HX_Deck', (0.44, 0.44, 0.42), rough=0.72)
     pave = HM.pbr('HX_Pave', (0.62, 0.61, 0.57), rough=0.78, bevel=0.0)
     cablem = HM.pbr('HX_Cable', (0.86, 0.86, 0.84), rough=0.35, metal=0.6)
-    light = HM.lit('HX_Light', (1.0, 0.82, 0.58), 2.2)
+    light = HM.lit('HX_Light', (1.0, 0.82, 0.58), 3.4)
 
     # ---------- 桥面：S 曲线、变宽、竖曲线，逐段 quad 成板
     dk = Builder('HX_Deck', deckm)
@@ -159,7 +159,7 @@ def build():
     # ---------- 拱肋加劲肋 + 索锚节点板 + 拱顶连续灯带
     rib = Builder('HX_Rib', white)
     node = Builder('HX_Node', steel)
-    arc_l = Builder('HX_ArchLight', HM.lit('HX_ArchLight', (1.0, 0.86, 0.62), 2.6))
+    arc_l = Builder('HX_ArchLight', HM.lit('HX_ArchLight', (1.0, 0.86, 0.62), 4.2))
     for i in range(an):
         t0 = -1 + 2 * i / an; t1 = -1 + 2 * (i + 1) / an
         p0 = arch_pt(t0); p1 = arch_pt(t1)
@@ -167,7 +167,12 @@ def build():
         for sx in (-1, 1):
             rib.beam((p0[0] + sx * (s0 + 0.10), p0[1] - 0.9, p0[2] + 0.15),
                      (p1[0] + sx * (s1 + 0.10), p1[1] - 0.9, p1[2] + 0.15), 0.14, 0.34)
-        arc_l.box((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2 + 1.05, 0.14, abs(p1[1] - p0[1]) * 0.96, 0.10)
+    nl = 56
+    for i in range(nl):
+        t0 = -1 + 2 * i / nl; t1 = -1 + 2 * (i + 1) / nl
+        p0 = arch_pt(t0); p1 = arch_pt(t1)
+        arc_l.box((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2 + 1.05,
+                  0.13, math.hypot(p1[1] - p0[1], p1[2] - p0[2]) * 1.02, 0.11)
     for k in range(17):
         t = -0.86 + 1.72 * k / 16
         p = arch_pt(t)
@@ -262,22 +267,45 @@ def build():
             cof.box(p[0], y + sy * d / 2, -2.0, w, 1.6, 3.0)
     cof.build(coll, root)
 
+    # ---------- 江水（低粗糙度，承接拱灯与桥面灯带倒影）
+    if not PANO:
+        wm = HM.pbr('HX_Water', (0.018, 0.030, 0.042), rough=0.035, metal=0.20)
+        wt = Builder('HX_Water', wm)
+        wt.quad((-900, -142, 0.04), (900, -142, 0.04), (900, 142, 0.04), (-900, 142, 0.04))
+        wt.build(coll, root)
+
     return coll, root
 
 
 def main():
     reset_scene()
     coll, root = build()
-    K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
-                     zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
-    K.sun(energy=8.6, elev=23, az=-56, color=(1.0, 0.72, 0.48), angle=0.8)
-    K.area('Key', (-160, -360, 220), (0, 0, 40), 900000, (1.0, 0.78, 0.56), (160, 110))
-    K.area('Fill', (220, -180, 80), (0, 10, 40), 420000, (0.45, 0.60, 0.95), (130, 100))
-    K.area('Rim', (80, 320, 160), (0, 10, 60), 900000, (1.0, 0.55, 0.35), (100, 80))
-    K.ground(9000, (0.055, 0.075, 0.042))
-    K.camera((330, -520, 150), (0, 20, 34), lens=52)
-    K.settings(1400, 1200, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
-    out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + 'haixin.blend')
+    NIGHT = os.environ.get('HX_NIGHT') == '1'
+    if NIGHT:
+        K.world_gradient(0.55, horizon=(0.055, 0.075, 0.110), mid=(0.020, 0.032, 0.060),
+                         zenith=(0.004, 0.008, 0.020), zmax=1.0, mid_pos=0.12)
+        K.sun(energy=0.25, elev=34, az=-58, color=(0.55, 0.68, 0.95), angle=1.2)
+        K.area('Key', (-160, -360, 220), (0, 0, 40), 260000, (0.55, 0.70, 1.0), (160, 110))
+        K.area('Fill', (220, -180, 80), (0, 10, 40), 150000, (0.30, 0.45, 0.85), (130, 100))
+        K.area('Rim', (80, 320, 160), (0, 10, 60), 220000, (1.0, 0.62, 0.38), (100, 80))
+        K.ground(9000, (0.020, 0.028, 0.035))
+        K.camera((330, -520, 150), (0, 20, 34), lens=52)
+        K.settings(1400, 1200, samples=110, exposure=0.85, look='AgX - Medium High Contrast')
+    else:
+        K.world_gradient(0.92, horizon=(0.80, 0.46, 0.24), mid=(0.24, 0.28, 0.36),
+                         zenith=(0.035, 0.065, 0.150), zmax=1.0, mid_pos=0.16)
+        K.sun(energy=8.6, elev=23, az=-56, color=(1.0, 0.72, 0.48), angle=0.8)
+        K.area('Key', (-160, -360, 220), (0, 0, 40), 900000, (1.0, 0.78, 0.56), (160, 110))
+        K.area('Fill', (220, -180, 80), (0, 10, 40), 420000, (0.45, 0.60, 0.95), (130, 100))
+        K.area('Rim', (80, 320, 160), (0, 10, 60), 900000, (1.0, 0.55, 0.35), (100, 80))
+        K.ground(9000, (0.055, 0.075, 0.042))
+        K.camera((330, -520, 150), (0, 20, 34), lens=52)
+        K.settings(1400, 1200, samples=80, exposure=-0.24, look='AgX - Medium High Contrast')
+    for o in bpy.data.objects:
+        if o.type == 'LIGHT':
+            o.visible_camera = False
+            o.visible_glossy = False
+    out = os.path.join(ROOT, 'out', 'models', ('pano_' if PANO else '') + ('haixin_night.blend' if NIGHT else 'haixin.blend'))
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('SAVED', out, len(bpy.data.objects))
 
