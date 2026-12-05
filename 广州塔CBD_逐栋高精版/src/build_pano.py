@@ -243,15 +243,38 @@ def main():
     K.backdrop(cx=0, cy=5200, span=9000, seed=19, height=220)
 
     # ---------- 光照
-    K.world_gradient(0.72, horizon=(0.86, 0.50, 0.26), mid=(0.26, 0.36, 0.50), zenith=(0.05, 0.14, 0.38), zmax=0.30, horizon_pos=0.0, mid_pos=0.30)
-    K.sun(energy=9.0, elev=24, az=-62, color=(1.0, 0.72, 0.47), angle=0.8)
-    K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 18000000, (1.0, 0.80, 0.60), (2400, 1200))
-    K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
-    K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
-
-    K.camera((470, -2580, 560), (470, 1120, 196), lens=40)
-    K.settings(2560, 1100, samples=72, exposure=-0.16, look='AgX - High Contrast')
-    out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
+    NIGHT = os.environ.get('CBD_NIGHT') == '1'
+    if NIGHT:
+        K.world_gradient(0.60, horizon=(0.045, 0.060, 0.085), mid=(0.012, 0.020, 0.040),
+                         zenith=(0.002, 0.004, 0.012), zmax=1.0, mid_pos=0.10)
+        K.sun(energy=0.20, elev=40, az=-70, color=(0.50, 0.62, 0.95), angle=1.4)
+        K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 900000, (0.50, 0.62, 1.0), (2400, 1200))
+        K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 500000, (0.30, 0.45, 0.95), (1800, 1200))
+        K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 700000, (1.0, 0.60, 0.38), (1800, 1000))
+        K.camera((470, -2580, 560), (470, 1120, 196), lens=40)
+        K.settings(2400, 1020, samples=96, exposure=1.15, look='AgX - High Contrast')
+        for mat in bpy.data.materials:
+            if not mat.use_nodes:
+                continue
+            for n in mat.node_tree.nodes:
+                if n.type == 'BSDF_PRINCIPLED' and 'Emission Strength' in n.inputs:
+                    v = n.inputs['Emission Strength'].default_value
+                    if v and v > 0.2:
+                        n.inputs['Emission Strength'].default_value = v * 3.2
+        for o in bpy.data.objects:
+            if o.type == 'LIGHT':
+                o.visible_camera = False
+                o.visible_glossy = False
+        out = os.path.join(ROOT, 'out', 'models', 'guangzhou_night.blend')
+    else:
+        K.world_gradient(0.72, horizon=(0.86, 0.50, 0.26), mid=(0.26, 0.36, 0.50), zenith=(0.05, 0.14, 0.38), zmax=0.30, horizon_pos=0.0, mid_pos=0.30)
+        K.sun(energy=9.0, elev=24, az=-62, color=(1.0, 0.72, 0.47), angle=0.8)
+        K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 18000000, (1.0, 0.80, 0.60), (2400, 1200))
+        K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 9000000, (0.45, 0.60, 0.95), (1800, 1200))
+        K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 10000000, (1.0, 0.55, 0.35), (1800, 1000))
+        K.camera((470, -2580, 560), (470, 1120, 196), lens=40)
+        K.settings(2560, 1100, samples=72, exposure=-0.16, look='AgX - High Contrast')
+        out = os.path.join(ROOT, 'out', 'models', 'guangzhou_ersha.blend')
     bpy.ops.wm.save_as_mainfile(filepath=out)
     print('SAVED', out, len(bpy.data.objects))
 
