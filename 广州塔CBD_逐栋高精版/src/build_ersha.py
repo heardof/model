@@ -290,6 +290,24 @@ def build_haixinsha():
     # 看台后墙与顶棚
     w = Builder('HX_BackWall', white); w.box(0, 10, 4.0, 180, 2.0, 22); w.build(coll, root)
     rf = Builder('HX_Roof', white); rf.box(0, -24, 26.0, 190, 26, 1.2); rf.build(coll, root)
+    # 观众座席（逐级排布）
+    seats = Builder('HX_Seats', seat)
+    for k in range(8):
+        for m in range(44):
+            seats.box(-84 + m * 3.9, -19.0 + k * 3.4, 4.4 + k * 1.1, 1.2, 0.7, 0.9)
+    seats.build(coll, root)
+    # LED 帆屏（四片，桅顶到顶棚前缘的张拉曲面）
+    sail = Builder('HX_Sail', HM.lit('HX_SailM', (0.86, 0.90, 0.94), strength=1.6))
+    for x in (-66, -22, 22, 66):
+        n = 8
+        for k in range(n):
+            t0 = k / n; t1 = (k + 1) / n
+            z0 = 60.5 + (27.2 - 60.5) * t0; z1 = 60.5 + (27.2 - 60.5) * t1
+            y0 = 2 - 24 * t0; y1 = 2 - 24 * t1
+            bulge0 = 2.4 * math.sin(math.pi * t0); bulge1 = 2.4 * math.sin(math.pi * t1)
+            sail.quad((x - 5.2, y0, z0), (x + 5.2, y0, z0),
+                      (x + 5.2, y1 - bulge1 * 0.0, z1), (x - 5.2, y1, z1))
+    sail.build(coll, root)
     # 四根帆桅 + 拉索
     m = Builder('HX_Mast', steel)
     c = Builder('HX_Cable', steel)
