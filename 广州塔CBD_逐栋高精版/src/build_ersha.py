@@ -181,6 +181,10 @@ def main():
     K.area('Fill', (300, -170, 100), (0, 10, 70), 550000, (0.45, 0.60, 0.95), (140, 110))
     K.area('Rim', (90, 280, 140), (0, 20, 90), 1400000, (1.0, 0.55, 0.35), (110, 80))
     K.ground(12000, (0.055, 0.075, 0.042))
+    if key == 'ersha_east' and not PANO:
+        C.context(coll, None, C.M('CTXEE', glass=(0.09, 0.12, 0.14), metal=(0.62, 0.62, 0.60),
+                   stone=(0.60, 0.58, 0.52), spandrel=(0.45, 0.46, 0.45)),
+                  seed=301, count=26, rmin=520, rmax=1500, hmin=30, hmax=110, skip_front=False)
     K.backdrop(cx=0, cy=-3800, span=8000, seed=37, height=90)
     K.camera(*sp['cam'])
     K.settings(sp['size'][0], sp['size'][1], samples=88, exposure=-0.24, look='AgX - Medium High Contrast')
@@ -227,22 +231,30 @@ def build_ersha_east():
     for i in range(34):
         x = -220 + _r.random() * 280; y = -30 + _r.random() * 150
         if (x - 30) ** 2 / 1200 + (y - 90) ** 2 / 700 < 1.6: continue
+        if (x / 94.0) ** 2 + (y / 60.0) ** 2 < 1.05: continue
         h = 6 + _r.random() * 4
         tr.cylinder(x, y, 1.2, 0.35, h, seg=8)
         C.ellipsoid(lf, x, y, 1.2 + h, 3.4 + _r.random(), 3.4 + _r.random(), 3.2, seg=12, rings=6)
     tr.build(coll, root); lf.build(coll, root)
 
     # ---- 体育训练基地：椭圆形田径场（看台环 + 跑道 + 草坪）
-    sb = Builder('EE_Seat', white)
-    C.ring_wall(sb, 96, 62, 84, 52, 1.2, 9.0, seg=56)
-    sb.build(coll, root)
-    roofr = Builder('EE_StandRoof', steel)
-    C.ring_wall(roofr, 101, 67, 92, 60, 9.0, 10.2, seg=56)
-    roofr.build(coll, root)
     tk = Builder('EE_TrackRing', track)
     C.ring_wall(tk, 84, 52, 78, 47, 1.2, 1.9, seg=56)
     tk.build(coll, root)
     fld = Builder('EE_Field', grass); C.ellipsoid(fld, 0, 0, 1.4, 74, 44, 1.0, seg=40, rings=6, zmin=0); fld.build(coll, root)
+    # 北侧单面看台（8 级台阶 + 座席 + 悬挑罩棚 + 前沿栏板）
+    seatm0 = HM.pbr('EE_StandSeat', (0.22, 0.29, 0.40), rough=0.72)
+    gs = Builder('EE_Stand', seatm0)
+    for k in range(8):
+        gs.box(0, 54 + k * 2.4, 1.2 + k * 1.25, 124 - k * 2, 2.4, 1.25)
+    gs.build(coll, root)
+    gsw = Builder('EE_StandWall', white); gsw.box(0, 74, 1.2, 126, 2.0, 11.2); gsw.build(coll, root)
+    grf = Builder('EE_StandRoof', steel); grf.box(0, 64, 12.4, 130, 26, 0.8); grf.build(coll, root)
+    grc = Builder('EE_RoofCol', steel)
+    for k in (-2, -1, 0, 1, 2):
+        grc.box(k * 30, 74.2, 1.2, 0.5, 0.5, 11.2)
+    grc.build(coll, root)
+    gfr = Builder('EE_StandFront', white); gfr.box(0, 53.4, 1.9, 124, 0.8, 1.0); gfr.build(coll, root)
     # 训练馆：拱形屋面
     hall = Builder('EE_Hall', white); hall.box(150, 0, 1.2, 74, 48, 15); hall.build(coll, root)
     arc = Builder('EE_HallRoof', steel)
@@ -270,11 +282,66 @@ def build_ersha_east():
             gl.box(cx, cy - 10.4, 1.2, 14, 0.4, 8)
             gl.build(coll, root)
             gr = Builder(f'EE_V{i}{j}gr', grass); gr.box(cx, cy - 18, 0.8, 32, 10, 0.4); gr.build(coll, root)
+
+    # ---- 细部补强（清单 #34）：跑道分道线 / 起终点 / 球场标线 / 看台座席带 / 罩棚封檐 / 训练馆竖梃 / 别墅阳台院墙 / 公园设施
+    lane = Builder('EE_Lane', white)
+    for k in range(1, 8):
+        rx = 84.0 - k * 0.75; ry = 52.0 - k * 0.625
+        C.ring_wall(lane, rx, ry, rx - 0.12, ry - 0.12, 1.93, 1.96, seg=64)
+    for sgn in (-1, 1):
+        lane.box(sgn * 81.0, 0.0, 1.92, 5.6, 0.20, 0.05)
+    # 球场标线（中圈 / 中线 / 两端禁区）
+    C.ring_wall(lane, 9.0, 9.0, 8.86, 8.86, 2.41, 2.43, seg=48)
+    lane.box(0, 0, 2.41, 0.16, 84.0, 0.02)
+    for sgn in (-1, 1):
+        lane.box(sgn * 56.0, 0, 2.41, 0.16, 34.0, 0.02)
+        lane.box(sgn * 63.0, 0, 2.41, 12.0, 0.16, 0.02)
+        lane.box(sgn * 56.0, 0, 2.41, 0.16, 18.0, 0.02)
+    lane.build(coll, root)
+    # 训练馆：幕墙竖梃 + 通长横梁 + 入口雨棚
+    hf = Builder('EE_HallFin', steel)
+    for k in range(9):
+        hf.box(150 - 34 + k * 8.5, -24.9, 1.2, 0.3, 0.3, 15)
+    hf.box(150, -25.2, 12.2, 60, 0.6, 0.4)
+    hf.build(coll, root)
+    hc = Builder('EE_HallCanopy', white); hc.box(150, -28.5, 11.6, 30, 7, 0.4); hc.build(coll, root)
+    # 别墅：南向阳台 + 栏杆 + 落地窗 + 绿篱 + 车道
+    vbal = Builder('EE_VBalcony', white)
+    vrail = Builder('EE_VRailM', steel)
+    vwin = Builder('EE_VWinM', glass)
+    vhedge = Builder('EE_VHedge', HM.pbr('EE_VHedge', (0.10, 0.24, 0.09), rough=0.9))
+    vdrive = Builder('EE_VDrive', pave)
+    for i in range(4):
+        for j in range(3):
+            cx = -30 + i * 46; cy = -130 - j * 46
+            vbal.box(cx, cy - 11.3, 6.2, 18, 2.6, 0.30)
+            for k in range(7):
+                vrail.box(cx - 8.4 + k * 2.8, cy - 12.6, 6.5, 0.10, 0.10, 1.05)
+            vrail.beam((cx - 8.6, cy - 12.6, 7.55), (cx + 8.6, cy - 12.6, 7.55), 0.12, 0.10)
+            for k in range(4):
+                vwin.box(cx - 9.0 + k * 6.0, cy - 10.35, 1.4, 3.6, 0.35, 5.6)
+            vhedge.box(cx, cy - 16.0, 1.25, 26, 2.4, 0.95)
+            vdrive.box(cx, cy - 18.6, 1.25, 6.5, 6.0, 0.12)
+    vbal.build(coll, root); vrail.build(coll, root); vwin.build(coll, root)
+    vhedge.build(coll, root); vdrive.build(coll, root)
+    # 公园路灯 + 长椅
+    plm = Builder('EE_ParkLamp', steel)
+    pbl = Builder('EE_ParkBulb', HM.lit('EE_ParkBulb', (1.0, 0.80, 0.52), 3.0))
+    for k in range(9):
+        x = -230 + k * 30
+        plm.box(x, -43.5, 1.4, 0.22, 0.22, 4.0)
+        pbl.box(x, -43.5, 5.3, 0.55, 0.55, 0.40)
+    pbench = Builder('EE_Bench', HM.pbr('EE_Bench', (0.34, 0.24, 0.14), rough=0.65))
+    for k in range(6):
+        x = -160 + k * 44
+        pbench.box(x, -37.0, 1.6, 2.4, 0.6, 0.18)
+        pbench.box(x, -36.6, 1.9, 2.4, 0.14, 0.6)
+    plm.build(coll, root); pbl.build(coll, root); pbench.build(coll, root)
     return coll, root
 
 
-CFG['ersha_east'] = dict(coll='Ersha_East', seed=99, size=(1600, 900),
-                         cam=((360, -640, 190), (0, 0, 20), 42))
+CFG['ersha_east'] = dict(coll='Ersha_East', seed=99, size=(1500, 1000),
+                         cam=((300, -450, 175), (-20, -60, 6), 44))
 BUILDERS['ersha_east'] = build_ersha_east
 
 
@@ -282,7 +349,7 @@ BUILDERS['ersha_east'] = build_ersha_east
 def build_haixinsha():
     coll = new_collection('Haixinsha'); root = add_root('HX_ROOT', coll)
     grass = HM.pbr('HX_Grass', (0.17, 0.31, 0.13), rough=0.85)
-    deck = HM.pbr('HX_Deck', (0.72, 0.70, 0.64), rough=0.7)
+    deck = HM.pbr('HX_Deck', (0.60, 0.58, 0.52), rough=0.72)
     white = HM.pbr('HX_White', (0.90, 0.89, 0.85), rough=0.4)
     steel = HM.pbr('HX_Steel', (0.60, 0.62, 0.62), rough=0.3, metal=0.8)
     glass = HM.glass('HX_Glass', (0.10, 0.16, 0.20), rough=0.05)
@@ -292,6 +359,35 @@ def build_haixinsha():
     # 岛体平台
     b = Builder('HX_Island', deck); b.box(0, 0, 0, 320, 210, 4.0); b.build(coll, root)
     gr = Builder('HX_Lawn', grass); gr.box(-100, 70, 4.0, 200, 60, 0.4); gr.build(coll, root)
+    # 岛体公园化：东侧草坪 / 两侧滨江绿带 / 南岸草坪 / 步道 / 栏杆 / 树阵
+    gr2 = Builder('HX_Lawn2', grass)
+    gr2.box(100, 70, 4.0, 200, 60, 0.4)
+    gr2.box(-130, -30, 4.0, 60, 140, 0.4)
+    gr2.box(130, -30, 4.0, 60, 140, 0.4)
+    gr2.box(0, -95, 4.0, 300, 12, 0.4)
+    gr2.build(coll, root)
+    prom = Builder('HX_Prom', HM.pbr('HX_Prom', (0.56, 0.54, 0.49), rough=0.8))
+    prom.box(0, -101, 4.0, 320, 5, 0.25)
+    prom.build(coll, root)
+    rail = Builder('HX_Rail', steel)
+    for k in range(33):
+        rail.box(-160 + k * 10, -102.5, 4.2, 0.16, 0.16, 1.2)
+    rail.beam((-160, -102.5, 5.35), (160, -102.5, 5.35), 0.10, 0.08)
+    rail.beam((-160, -102.5, 4.95), (160, -102.5, 4.95), 0.07, 0.06)
+    rail.build(coll, root)
+    trk = Builder('HX_TreeT', HM.pbr('HX_TreeT', (0.22, 0.17, 0.11), rough=0.9))
+    lef = Builder('HX_TreeL', HM.pbr('HX_TreeL', (0.12, 0.26, 0.09), rough=0.9))
+    for i in range(8):
+        for j in range(2):
+            x = -140 + i * 40; y = 78 + j * 22
+            if abs(x) < 104 and y < 100:
+                trk.cylinder(x, y, 4.4, 0.5, 6.0, seg=8)
+                C.ellipsoid(lef, x, y, 10.4, 4.2, 4.2, 3.6, seg=10, rings=5)
+    for i in range(5):
+        x = -150 + i * 75
+        trk.cylinder(x, -95, 4.4, 0.45, 5.0, seg=8)
+        C.ellipsoid(lef, x, -95, 9.4, 3.4, 3.4, 3.0, seg=10, rings=5)
+    trk.build(coll, root); lef.build(coll, root)
     # 看台：8 级台阶，朝南（-y）
     st = Builder('HX_Stand', seat)
     for k in range(8):
@@ -314,9 +410,10 @@ def build_haixinsha():
             t0 = k / n; t1 = (k + 1) / n
             z0 = 60.5 + (27.2 - 60.5) * t0; z1 = 60.5 + (27.2 - 60.5) * t1
             y0 = 2 - 24 * t0; y1 = 2 - 24 * t1
-            bulge0 = 2.4 * math.sin(math.pi * t0); bulge1 = 2.4 * math.sin(math.pi * t1)
-            sail.quad((x - 5.2, y0, z0), (x + 5.2, y0, z0),
-                      (x + 5.2, y1 - bulge1 * 0.0, z1), (x - 5.2, y1, z1))
+            y0c = y0 - 2.0 * math.sin(math.pi * t0); y1c = y1 - 2.0 * math.sin(math.pi * t1)
+            w0 = 4.4 + 1.6 * math.sin(math.pi * t0); w1 = 4.4 + 1.6 * math.sin(math.pi * t1)
+            sail.quad((x - w0, y0c, z0), (x + w0, y0c, z0),
+                      (x + w1, y1c, z1), (x - w1, y1c, z1))
     sail.build(coll, root)
     # 四根帆桅 + 拉索
     m = Builder('HX_Mast', steel)
@@ -328,7 +425,15 @@ def build_haixinsha():
             c.beam((x, 2, 60.5), (x + 22 * math.sin(ang), 2 - 20 * math.cos(ang), 27.2), 0.16, 0.16)
     m.build(coll, root); c.build(coll, root)
     # 前舞台与水池
-    sg = Builder('HX_Stage', white); sg.box(0, -46, 4.0, 90, 16, 3.2); sg.build(coll, root)
+    sg = Builder('HX_Stage', HM.pbr('HX_StageM', (0.24, 0.24, 0.26), rough=0.6)); sg.box(0, -46, 4.0, 90, 16, 3.2); sg.build(coll, root)
+    # 舞台背面钢架与设备门（南立面）
+    stt = Builder('HX_StageTruss', steel)
+    for k in range(7):
+        stt.box(-42 + k * 14, -54.4, 4.6, 0.5, 0.5, 3.4)
+    stt.box(0, -54.4, 8.0, 90, 0.5, 0.4)
+    for k in range(4):
+        stt.box(-36 + k * 24, -54.2, 4.2, 4.0, 0.3, 3.0)
+    stt.build(coll, root)
     pl = Builder('HX_Pool', water); pl.box(0, -70, 4.0, 120, 30, 0.3); pl.build(coll, root)
     pr = Builder('HX_PoolRim', deck)
     pr.box(0, -85.6, 4.0, 124, 1.2, 1.2); pr.box(0, -54.4, 4.0, 124, 1.2, 1.2)
@@ -340,6 +445,32 @@ def build_haixinsha():
     for i in range(10):
         lp.cylinder(-90 + i * 20, 12, 27.2, 0.2, 1.0, seg=6)
     lp.build(coll, root)
+
+    # ---- 细部补强（清单 #35）：屋架下弦 / 封檐板 / 后台配套房 / 看台走道 / 舞台 LED 背景屏
+    trm = HM.pbr('HX_TrussM', (0.52, 0.54, 0.54), rough=0.32, metal=0.8)
+    tr = Builder('HX_Truss', trm)
+    for k in range(16):
+        x = -90 + k * 12
+        tr.beam((x, 10.6, 25.5), (x, -36.8, 25.5), 0.32, 0.55)
+    tr.box(0, -37.6, 24.9, 190, 0.8, 1.1)
+    tr.box(0, 11.4, 24.9, 186, 0.8, 1.1)
+    tr.build(coll, root)
+    # 后台配套房 + 幕墙
+    boh = Builder('HX_BOH', white); boh.box(0, 20.0, 4.0, 150, 18, 11); boh.build(coll, root)
+    bglass = Builder('HX_BOHGlass', glass)
+    for k in range(25):
+        bglass.box(-72 + k * 6.0, 10.95, 5.0, 4.0, 0.3, 8.0)
+    bglass.build(coll, root)
+    # 看台三条纵向走道（覆盖座席，读出交通道）
+    aisle = Builder('HX_Aisle', white)
+    for ax in (-60, 0, 60):
+        for k in range(8):
+            aisle.box(ax, -19.0 + k * 3.4, 4.4 + k * 1.1, 2.4, 3.4, 0.95)
+    aisle.build(coll, root)
+    # 舞台 LED 背景屏
+    led = Builder('HX_LED', HM.pbr('HX_LEDM', (0.10, 0.12, 0.16), rough=0.32, metal=0.15, emission=(0.26, 0.36, 0.52), strength=0.55))
+    led.box(0, -53.6, 7.2, 64, 0.4, 12)
+    led.build(coll, root)
     return coll, root
 
 

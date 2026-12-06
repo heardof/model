@@ -72,6 +72,15 @@ def main():
     IK.ring_road(coll, root, o, m, ztop=ZT, width=12, inset=26)
     IK.walkway(coll, root, o, m, ztop=ZT, width=4.0, inset=13)
     IK.riverside_trees(coll, root, o, m, ztop=ZT, inset=8, step=34, h=(9, 15))
+    # 二沙岛西段岛体（星海音乐厅 / 广东美术馆 / 东段别墅区所在地，补齐西延岸线）
+    oW = IK.Outline(-1520, -40, 700, 285, cap=0.12)
+    mW = dict(m)
+    mW['grass'] = HM.pbr('IS_GrassW', (0.135, 0.245, 0.095), rough=0.85, bump=0.28, bump_scale=8,
+                        color2=(0.175, 0.275, 0.115), color_scale=0.7, color_detail=4)
+    IK.island_body(coll, root, oW, mW, ztop=ZT - 0.05, n=64)
+    IK.walkway(coll, root, oW, mW, ztop=ZT - 0.05, width=3.0, inset=10)
+    IK.riverside_trees(coll, root, oW, mW, ztop=ZT - 0.05, inset=6, step=36, h=(8, 13))
+    IK.grove(coll, root, mW, oW, [(-1460, -260, 450, 930)], count=95, seed=77)
     IK.grove(coll, root, m, o, [
         (160, 500, 610, 800), (650, 1010, 590, 780), (1100, 1440, 600, 790),
         (1480, 1690, 760, 920), (1480, 1690, 430, 620), (1600, 1780, 620, 760),
