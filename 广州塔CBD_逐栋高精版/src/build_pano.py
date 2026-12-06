@@ -423,13 +423,42 @@ def main():
             CROWN.box(cx, cy, z1 - 2.4, x1 - x0 + 2.4, y1 - y0 + 2.4, 4.8)
             BCN2.box(cx, cy, z1 + 1.8, 2.6, 2.6, 2.6)
             lit_towers += 1
+        # 塔楼裙房/基座灯带：取 24 m 高度截面外框，给每栋加一圈暖色基座光带（补夜景街道层次）
+        PODIUM = Builder('TWR_PodiumLED', HM.lit('TWR_PodiumLED', (1.0, 0.80, 0.52), 1.8))
+        for cname in TWR_NAMES:
+            c = bpy.data.collections.get(cname)
+            if c is None:
+                continue
+            xs = []; ys = []; zs = []
+            for o in c.objects:
+                if o.type != 'MESH':
+                    continue
+                mw = o.matrix_world
+                for v in o.data.vertices:
+                    w = mw @ v.co
+                    xs.append(w.x); ys.append(w.y); zs.append(w.z)
+            if not zs:
+                continue
+            z0 = min(zs); z1 = max(zs)
+            if z1 - z0 < 70:
+                continue
+            pz = z0 + 24.0
+            pxs = [x for x, z in zip(xs, zs) if abs(z - pz) < 4.0]
+            pys = [y for y, z in zip(ys, zs) if abs(z - pz) < 4.0]
+            if not pxs or not pys:
+                continue
+            bx0 = min(pxs); bx1 = max(pxs); by0 = min(pys); by1 = max(pys)
+            bw = bx1 - bx0; bd = by1 - by0
+            if not (20 < bw < 240 and 20 < bd < 240):
+                continue
+            PODIUM.box((bx0 + bx1) / 2, (by0 + by1) / 2, pz - 0.6, bw + 1.2, bd + 1.2, 1.4)
         # CITIC 双塔尖单独处理：屋顶冠带 + 两道竖向灯线 + 尖顶红灯（不跨塔连桥）
         CROWN.box(29.0, 4604.0, ZT + 321.5, 46.0, 46.0, 6.0)
         for sx in (-9.0, 9.0):
             CROWN.box(29.0 + sx, 4604.0, ZT + 357.0, 1.2, 1.2, 56.0)
             BCN2.box(29.0 + sx, 4604.0, ZT + 388.6, 1.7, 1.7, 1.7)
         lit_towers += 1
-        for g in (CROWN, BCN2):
+        for g in (CROWN, BCN2, PODIUM):
             g.build(coll, root)
         print('LIT_TOWERS', lit_towers)
         for o in bpy.data.objects:
