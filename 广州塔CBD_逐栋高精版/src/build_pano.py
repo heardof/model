@@ -61,10 +61,10 @@ def main():
     IK.water(coll, root, 22000, 0.0)
     IK.bank(coll, root, 'HK_SouthBank', -5200, Y_S, ZT, -9000, 9000, m, edge_y=Y_S)
     IK.bank_detail(coll, root, m, Y_S, -1, ZT, -8000, 8000, prom=26, roadw=26)
-    IK.bank_trees(coll, root, m, 6, -7800, 7800, step=54)
+    IK.bank_trees(coll, root, m, 6, -7800, 7800, step=54, ztop=ZT)
     IK.bank(coll, root, 'HK_NorthBank', Y_N, 9200, ZT, -9000, 9000, m, edge_y=Y_N)
     IK.bank_detail(coll, root, m, Y_N, +1, ZT, -8000, 8000, prom=26, roadw=28)
-    IK.bank_trees(coll, root, m, Y_N + 60, -7800, 7800, step=56)
+    IK.bank_trees(coll, root, m, Y_N + 60, -7800, 7800, step=56, ztop=ZT)
 
     # ---------- 二沙岛
     o = IK.Outline(-120, 1780, (Y_I0 + Y_I1) / 2, (Y_I1 - Y_I0) / 2, cap=0.09)
@@ -76,16 +76,16 @@ def main():
     oW = IK.Outline(-1520, -40, 700, 285, cap=0.12)
     mW = dict(m)
     mW['grass'] = HM.pbr('IS_GrassW', (0.072, 0.140, 0.058), rough=0.86, bump=0.30, bump_scale=8,
-                        color2=(0.100, 0.180, 0.072), color_scale=0.65, color_detail=4)
+                        color2=(0.088, 0.165, 0.066), color_scale=1.10, color_detail=5)
     IK.island_body(coll, root, oW, mW, ztop=ZT - 0.05, n=64)
     IK.walkway(coll, root, oW, mW, ztop=ZT - 0.05, width=3.0, inset=10)
     IK.riverside_trees(coll, root, oW, mW, ztop=ZT - 0.05, inset=6, step=36, h=(8, 13))
     IK.grove(coll, root, mW, oW, [(-1540, -1090, 535, 955), (-895, -630, 705, 890), (-575, -285, 780, 945)],
-            count=150, seed=77)
+            count=230, seed=77)
     IK.grove(coll, root, m, o, [
         (160, 500, 610, 800), (650, 1010, 590, 780), (1100, 1440, 600, 790),
         (1480, 1690, 760, 920), (1480, 1690, 430, 620), (1600, 1780, 620, 760),
-    ], count=170, seed=41)
+    ], count=210, seed=41)
 
     # ---------- 珠江新城路网与中轴
     road(coll, root, m, 0, 3000, 60, 4200, 'RD_Axis', True)
@@ -95,7 +95,7 @@ def main():
         road(coll, root, m, 0, yy, 2100, 42, 'RD_X%d' % yy)
     # 中轴绿化 + 行道树
     b = Builder('RD_Median', m['grass']); b.box(0, 3000, ZT + 0.16, 10, 4200, 0.3); b.build(coll, root)
-    IK.bank_trees(coll, root, m, Y_N + 120, -1200, 1200, step=60, h=(9, 13))
+    IK.bank_trees(coll, root, m, Y_N + 120, -1200, 1200, step=60, h=(9, 13), ztop=ZT)
     # 花城广场
     b = Builder('PL_Ground', m['pave']); b.box(0, 2450, ZT + 0.06, 260, 900, 0.12); b.build(coll, root)
     b = Builder('PL_Green', m['grass']); b.box(0, 2450, ZT + 0.12, 200, 820, 0.2); b.build(coll, root)
@@ -207,7 +207,7 @@ def main():
     road(coll, root, m, 0, -420, 9000, 26, 'RD_S1')
     road(coll, root, m, 0, -980, 9000, 22, 'RD_S2')
     for yy in (-420, -980):
-        IK.bank_trees(coll, root, m, yy + 26, -4200, 4200, step=44, h=(9, 15))
+        IK.bank_trees(coll, root, m, yy + 26, -4200, 4200, step=44, h=(9, 15), ztop=ZT)
     b = Builder('PK_Tower', m['grass']); b.box(0, 0, ZT + 0.04, 520, 520, 0.10); b.build(coll, root)
     b = Builder('PK_Plaza', m['pave']); b.box(0, 0, ZT + 0.10, 170, 170, 0.08); b.build(coll, root)
     b = Builder('PK_TowerG', m['grass']); b.box(0, 0, ZT + 0.09, 300, 300, 0.12); b.build(coll, root)
@@ -423,6 +423,12 @@ def main():
             CROWN.box(cx, cy, z1 - 2.4, x1 - x0 + 2.4, y1 - y0 + 2.4, 4.8)
             BCN2.box(cx, cy, z1 + 1.8, 2.6, 2.6, 2.6)
             lit_towers += 1
+        # CITIC 双塔尖单独处理：屋顶冠带 + 两道竖向灯线 + 尖顶红灯（不跨塔连桥）
+        CROWN.box(29.0, 4604.0, ZT + 321.5, 46.0, 46.0, 6.0)
+        for sx in (-9.0, 9.0):
+            CROWN.box(29.0 + sx, 4604.0, ZT + 357.0, 1.2, 1.2, 56.0)
+            BCN2.box(29.0 + sx, 4604.0, ZT + 388.6, 1.7, 1.7, 1.7)
+        lit_towers += 1
         for g in (CROWN, BCN2):
             g.build(coll, root)
         print('LIT_TOWERS', lit_towers)
