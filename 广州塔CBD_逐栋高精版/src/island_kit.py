@@ -134,7 +134,7 @@ def riverside_trees(coll, root, o, m, ztop=3.2, inset=7.0, step=34, seed=11, h=(
         u = (i + 0.5) / count
         for side in (-1, 1):
             p = o.edge(u, side, inset + rnd.uniform(0, 3))
-            tree_kit.tree(tb, lb, p[0], p[1], rnd.uniform(*h), rnd)
+            tree_kit.tree(tb, lb, p[0], p[1], rnd.uniform(*h), rnd, z0=ztop)
     tb.build(coll, root, smooth=True); lb.build(coll, root, smooth=True)
 
 def park_trees(coll, root, m, pts, seed=21):
@@ -182,11 +182,11 @@ def bank_detail(coll, root, m, y_edge, side, ztop=3.2, x0=-7000, x1=7000, prom=2
     b.box(0, y_edge + side * 1.0, ztop + 1.25, x1 - x0, 0.12, 0.10)
     b.build(coll, root)
 
-def bank_trees(coll, root, m, y, x0, x1, step=42, seed=31, h=(10, 16), jitter=6):
+def bank_trees(coll, root, m, y, x0, x1, step=42, seed=31, h=(10, 16), jitter=6, ztop=0.0):
     rnd = random.Random(seed)
     tb = Builder('BK_Trunk', m['trunk']); lb = Builder('BK_Leaf', m['leaf'])
     for x in range(int(x0), int(x1), step):
-        tree_kit.tree(tb, lb, x + rnd.uniform(-jitter, jitter), y + rnd.uniform(-jitter, jitter), rnd.uniform(*h), rnd)
+        tree_kit.tree(tb, lb, x + rnd.uniform(-jitter, jitter), y + rnd.uniform(-jitter, jitter), rnd.uniform(*h), rnd, z0=ztop)
     tb.build(coll, root, smooth=True); lb.build(coll, root, smooth=True)
 
 def grove(coll, root, m, o, exclude, count=170, seed=41, ztop=3.2):
@@ -207,7 +207,7 @@ def grove(coll, root, m, o, exclude, count=170, seed=41, ztop=3.2):
                 skip = True; break
         if skip:
             continue
-        tree_kit.tree(tb, lb, x, y, rnd.uniform(8, 17), rnd)
+        tree_kit.tree(tb, lb, x, y, rnd.uniform(8, 17), rnd, z0=ztop)
         placed += 1
     tb.build(coll, root, smooth=True); lb.build(coll, root, smooth=True)
     print('GROVE', placed)
