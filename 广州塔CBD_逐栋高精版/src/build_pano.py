@@ -355,6 +355,24 @@ def main():
             for y in range(2010, 2960, 42):
                 IP.box(xx, y, ZT + 3.4, 0.13, 0.13, 6.8)
                 IL.box(xx, y, ZT + 6.9, 0.5, 0.5, 0.32)
+        # 珠江新城与南岸主干道路灯阵列（补夜景路面网格层次）
+        STL = Builder('ST_StreetLED', HM.lit('ST_StreetLED', (1.0, 0.78, 0.44), 3.0))
+        for xx in (-36, 36):
+            for y in range(940, 5061, 44):
+                if 1985 < y < 2915:
+                    continue
+                STL.box(xx, y, ZT + 6.0, 1.1, 1.1, 0.55)
+        for yy in (1450, 2100, 2800, 3600):
+            for x in range(-1050, 1051, 44):
+                if 1985 < yy < 2915 and abs(x) < 155:
+                    continue
+                STL.box(x, yy - 21, ZT + 6.0, 1.1, 1.1, 0.55)
+                STL.box(x, yy + 21, ZT + 6.0, 1.1, 1.1, 0.55)
+        for yy in (-420, -980):
+            for x in range(-2400, 2401, 52):
+                STL.box(x, yy - 21, ZT + 6.0, 1.1, 1.1, 0.55)
+                STL.box(x, yy + 21, ZT + 6.0, 1.1, 1.1, 0.55)
+        STL.build(coll, root)
         for g in (IP, IL):
             g.build(coll, root)
         # 猎德桥桥面灯线（两条沿桥长的连续灯带）
@@ -455,8 +473,9 @@ def main():
         # CITIC 双塔尖单独处理：屋顶冠带 + 两道竖向灯线 + 尖顶红灯（不跨塔连桥）
         CROWN.box(29.0, 4604.0, ZT + 321.5, 46.0, 46.0, 6.0)
         for sx in (-9.0, 9.0):
-            CROWN.box(29.0 + sx, 4604.0, ZT + 357.0, 1.2, 1.2, 56.0)
-            BCN2.box(29.0 + sx, 4604.0, ZT + 388.6, 1.7, 1.7, 1.7)
+            CROWN.box(29.0 + sx, 4604.0, ZT + 357.0, 4.2, 4.2, 56.0)
+            BCN2.box(29.0 + sx, 4604.0, ZT + 388.6, 2.6, 2.6, 2.6)
+        CROWN.box(29.0, 4604.0, ZT + 389.5, 12.0, 12.0, 10.0)
         lit_towers += 1
         for g in (CROWN, BCN2, PODIUM):
             g.build(coll, root)
