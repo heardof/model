@@ -351,6 +351,25 @@ def main():
         wb = Builder('BT_TourWinN', wN); wb.box(690, 330, 4.9, 18.4, 5.75, 0.8); wb.build(coll, root)
         nb = Builder('BT_TourNav', navR); nb.box(675, 326.6, 3.2, 0.6, 0.6, 0.6); nb.build(coll, root)
         nb = Builder('BT_TourNavG', navG); nb.box(675, 333.4, 3.2, 0.6, 0.6, 0.6); nb.build(coll, root)
+        # 珠江夜游船队：彩色窗灯游船，补夜江节奏
+        cruise_cols = [((1.0, 0.72, 0.30), 2.2), ((0.30, 0.80, 1.0), 2.0),
+                       ((1.0, 0.35, 0.65), 2.2), ((0.55, 1.0, 0.55), 1.8)]
+        cruise_pos = [(-1500, 300), (-860, 340), (1150, 300), (1600, 320), (600, 1060)]
+        for i, (cx, cy) in enumerate(cruise_pos):
+            col, st = cruise_cols[i % len(cruise_cols)]
+            hb = Builder('CR%d_Hull' % i, hN)
+            hb.box(cx, cy, 1.5, 36, 7.6, 3.0); hb.box(cx, cy, 3.1, 32, 6.6, 0.6)
+            hb.build(coll, root)
+            cb = Builder('CR%d_Cab' % i, cN)
+            cb.box(cx, cy, 4.7, 24, 6.0, 2.4); cb.box(cx, cy, 6.9, 16, 5.0, 1.8)
+            cb.build(coll, root)
+            wm = HM.lit('CR%d_Win' % i, col, st)
+            wb = Builder('CR%d_WinB' % i, wm)
+            wb.box(cx, cy, 4.95, 24.4, 6.15, 0.8); wb.box(cx, cy, 7.15, 16.4, 5.15, 0.7)
+            wb.box(cx, cy, 8.9, 6, 4.0, 0.5)
+            wb.build(coll, root)
+            nb = Builder('CR%d_NavR' % i, navR); nb.box(cx - 17.5, cy - 3.4, 3.4, 0.6, 0.6, 0.6); nb.build(coll, root)
+            nb = Builder('CR%d_NavG' % i, navG); nb.box(cx - 17.5, cy + 3.4, 3.4, 0.6, 0.6, 0.6); nb.build(coll, root)
         # 沿江路灯串（南岸 / 二沙南岸 / 天河岸）
         lamp = Builder('RIV_Lamp', HM.lit('RIV_Lamp', (1.0, 0.78, 0.46), 3.6))
         for yy in (66, 374, 1174):
