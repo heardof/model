@@ -75,12 +75,13 @@ def main():
     # 二沙岛西段岛体（星海音乐厅 / 广东美术馆 / 东段别墅区所在地，补齐西延岸线）
     oW = IK.Outline(-1520, -40, 700, 285, cap=0.12)
     mW = dict(m)
-    mW['grass'] = HM.pbr('IS_GrassW', (0.135, 0.245, 0.095), rough=0.85, bump=0.28, bump_scale=8,
-                        color2=(0.175, 0.275, 0.115), color_scale=0.7, color_detail=4)
+    mW['grass'] = HM.pbr('IS_GrassW', (0.072, 0.140, 0.058), rough=0.86, bump=0.30, bump_scale=8,
+                        color2=(0.100, 0.180, 0.072), color_scale=0.65, color_detail=4)
     IK.island_body(coll, root, oW, mW, ztop=ZT - 0.05, n=64)
     IK.walkway(coll, root, oW, mW, ztop=ZT - 0.05, width=3.0, inset=10)
     IK.riverside_trees(coll, root, oW, mW, ztop=ZT - 0.05, inset=6, step=36, h=(8, 13))
-    IK.grove(coll, root, mW, oW, [(-1460, -260, 450, 930)], count=95, seed=77)
+    IK.grove(coll, root, mW, oW, [(-1540, -1090, 535, 955), (-895, -630, 705, 890), (-575, -285, 780, 945)],
+            count=150, seed=77)
     IK.grove(coll, root, m, o, [
         (160, 500, 610, 800), (650, 1010, 590, 780), (1100, 1440, 600, 790),
         (1480, 1690, 760, 920), (1480, 1690, 430, 620), (1600, 1780, 620, 760),
@@ -261,11 +262,11 @@ def main():
         K.world_gradient(0.60, horizon=(0.045, 0.060, 0.085), mid=(0.012, 0.020, 0.040),
                          zenith=(0.002, 0.004, 0.012), zmax=1.0, mid_pos=0.10)
         K.sun(energy=0.20, elev=40, az=-70, color=(0.50, 0.62, 0.95), angle=1.4)
-        K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 900000, (0.50, 0.62, 1.0), (2400, 1200))
-        K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 500000, (0.30, 0.45, 0.95), (1800, 1200))
+        K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 1150000, (0.50, 0.62, 1.0), (2400, 1200))
+        K.area('Fill', (3000, -1200, 900), (400, 1200, 40), 640000, (0.30, 0.45, 0.95), (1800, 1200))
         K.area('Rim', (200, 3400, 1200), (500, 1200, 80), 700000, (1.0, 0.60, 0.38), (1800, 1000))
         K.camera((470, -2580, 560), (470, 1120, 196), lens=40)
-        K.settings(2400, 1020, samples=96, exposure=1.15, look='AgX - High Contrast')
+        K.settings(2400, 1020, samples=96, exposure=1.45, look='AgX - High Contrast')
         for mat in bpy.data.materials:
             if not mat.use_nodes:
                 continue
@@ -330,6 +331,32 @@ def main():
             for x in range(-2200, 2201, 44):
                 lamp.box(x, yy, ZT + 6.2, 0.55, 0.55, 0.55)
         lamp.build(coll, root)
+        # 二沙岛岸灯与岛内步道灯（补夜景岛体照度）
+        IP = Builder('ISL_Pole', HM.pbr('ISL_PoleM', (0.09, 0.09, 0.10), rough=0.55, metal=0.6))
+        IL = Builder('ISL_Lamp', HM.lit('ISL_LampM', (1.0, 0.80, 0.50), 3.4))
+        def shore_lamps(oo, zt, inset, step_m=34.0):
+            cnt = max(8, int((oo.x1 - oo.x0) / step_m))
+            for side in (-1, 1):
+                for i in range(cnt + 1):
+                    x, y = oo.edge(i / cnt, side, inset)
+                    IP.box(x, y, zt + 2.9, 0.13, 0.13, 5.8)
+                    IL.box(x, y, zt + 5.85, 0.46, 0.46, 0.32)
+        shore_lamps(oW, ZT - 0.05, 11)
+        shore_lamps(o, ZT, 14, step_m=38.0)
+        # 岛内步道/草坪地灯：避开星海、美术馆、别墅区
+        EX = [(-1540, -1090, 535, 955), (-895, -630, 705, 890), (-575, -285, 780, 945)]
+        for yy in (560, 640, 720, 810, 900):
+            for x in range(-1480, -60, 44):
+                if any(a - 6 < x < b + 6 and c - 6 < yy < d + 6 for a, b, c, d in EX):
+                    continue
+                IL.box(x, yy, ZT + 1.15, 0.24, 0.24, 0.20)
+        # 花城广场中轴灯列
+        for xx in (-118, 118):
+            for y in range(2010, 2960, 42):
+                IP.box(xx, y, ZT + 3.4, 0.13, 0.13, 6.8)
+                IL.box(xx, y, ZT + 6.9, 0.5, 0.5, 0.32)
+        for g in (IP, IL):
+            g.build(coll, root)
         # 猎德桥桥面灯线（两条沿桥长的连续灯带）
         brid = Builder('LD_DeckLight', HM.lit('LD_DeckLight', (1.0, 0.80, 0.50), 3.4))
         for sx in (-15.6, 15.6):
