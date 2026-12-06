@@ -325,6 +325,32 @@ def main():
                               (rx1 * math.cos(a), ry1 * math.sin(a), ZT + z1), 0.11, 0.11)
         for g in rings6 + cols6:
             g.build(coll, root)
+        # 夜间江面船只：与日景同位置，窗灯+航行灯
+        hN = HM.pbr('BT_NightHull', (0.030, 0.038, 0.048), rough=0.48)
+        cN = HM.pbr('BT_NightCab', (0.085, 0.095, 0.110), rough=0.42)
+        wN = HM.lit('BT_NightWin', (1.0, 0.84, 0.55), 1.5)
+        navR = HM.lit('BT_NavR', (1.0, 0.10, 0.05), 8.0)
+        navG = HM.lit('BT_NavG', (0.10, 1.0, 0.35), 6.0)
+        # 渡轮
+        hb = Builder('BT_FerryHullN', hN)
+        hb.box(-430, 320, 1.7, 44, 9, 3.2); hb.box(-430, 320, 3.5, 38, 7.6, 0.7)
+        hb.build(coll, root)
+        cb = Builder('BT_FerryCabN', cN)
+        cb.box(-430, 320, 5.2, 32, 7.2, 2.6); cb.box(-430, 320, 7.6, 24, 6.2, 1.8)
+        cb.build(coll, root)
+        wb = Builder('BT_FerryWinN', wN)
+        wb.box(-430, 320, 5.45, 32.4, 7.35, 0.85); wb.box(-430, 320, 7.9, 24.4, 6.35, 0.7)
+        wb.build(coll, root)
+        nb = Builder('BT_FerryNav', navR); nb.box(-451, 315.5, 4.0, 0.7, 0.7, 0.7); nb.build(coll, root)
+        nb = Builder('BT_FerryNavG', navG); nb.box(-451, 324.5, 4.0, 0.7, 0.7, 0.7); nb.build(coll, root)
+        # 游船
+        hb = Builder('BT_TourHullN', hN)
+        hb.box(690, 330, 1.5, 30, 7.0, 2.8); hb.box(690, 330, 3.1, 26, 6.0, 0.6)
+        hb.build(coll, root)
+        cb = Builder('BT_TourCabN', cN); cb.box(690, 330, 4.6, 18, 5.6, 2.8); cb.build(coll, root)
+        wb = Builder('BT_TourWinN', wN); wb.box(690, 330, 4.9, 18.4, 5.75, 0.8); wb.build(coll, root)
+        nb = Builder('BT_TourNav', navR); nb.box(675, 326.6, 3.2, 0.6, 0.6, 0.6); nb.build(coll, root)
+        nb = Builder('BT_TourNavG', navG); nb.box(675, 333.4, 3.2, 0.6, 0.6, 0.6); nb.build(coll, root)
         # 沿江路灯串（南岸 / 二沙南岸 / 天河岸）
         lamp = Builder('RIV_Lamp', HM.lit('RIV_Lamp', (1.0, 0.78, 0.46), 3.6))
         for yy in (66, 374, 1174):
