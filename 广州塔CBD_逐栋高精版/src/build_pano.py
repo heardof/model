@@ -486,6 +486,44 @@ def main():
                 o.visible_glossy = False
         out = os.path.join(ROOT, 'out', 'models', 'guangzhou_night.blend')
     else:
+        # 江面船只：渡轮 / 游船 / 货驳，补江面尺度参照与生活感
+        hullW = HM.pbr('BT_HullW', (0.70, 0.71, 0.68), rough=0.42, bevel=0.03)
+        hullD = HM.pbr('BT_HullD', (0.055, 0.075, 0.090), rough=0.45, bevel=0.03)
+        hullB = HM.pbr('BT_HullB', (0.055, 0.16, 0.26), rough=0.40, bevel=0.03)
+        cabinW = HM.pbr('BT_Cabin', (0.78, 0.78, 0.74), rough=0.45, bevel=0.02)
+        winD = HM.pbr('BT_Win', (0.015, 0.025, 0.040), rough=0.12, metal=0.35, bevel=0.01)
+        contR = HM.pbr('BT_ContR', (0.34, 0.10, 0.07), rough=0.55, bevel=0.02)
+        contB = HM.pbr('BT_ContB', (0.06, 0.16, 0.30), rough=0.55, bevel=0.02)
+        contG = HM.pbr('BT_ContG', (0.08, 0.20, 0.12), rough=0.55, bevel=0.02)
+        # 渡轮（广州塔西侧）
+        hb = Builder('BT_FerryHull', hullW)
+        hb.box(-430, 320, 1.7, 44, 9, 3.2); hb.box(-430, 320, 3.5, 38, 7.6, 0.7)
+        hb.build(coll, root)
+        cb = Builder('BT_FerryCab', cabinW)
+        cb.box(-430, 320, 5.2, 32, 7.2, 2.6); cb.box(-430, 320, 7.6, 24, 6.2, 1.8)
+        cb.build(coll, root)
+        wb = Builder('BT_FerryWin', winD)
+        wb.box(-430, 320, 5.45, 32.4, 7.35, 0.85); wb.box(-430, 320, 7.9, 24.4, 6.35, 0.7)
+        wb.build(coll, root)
+        # 珠江游船（塔东侧）
+        hb = Builder('BT_TourHull', hullB)
+        hb.box(690, 330, 1.5, 30, 7.0, 2.8); hb.box(690, 330, 3.1, 26, 6.0, 0.6)
+        hb.build(coll, root)
+        cb = Builder('BT_TourCab', cabinW)
+        cb.box(690, 330, 4.6, 18, 5.6, 2.8)
+        cb.build(coll, root)
+        wb = Builder('BT_TourWin', winD)
+        wb.box(690, 330, 4.9, 18.4, 5.75, 0.8)
+        wb.build(coll, root)
+        # 货驳（二沙岛北侧水道）
+        hb = Builder('BT_BargeHull', hullD)
+        hb.box(980, 1055, 1.4, 52, 12, 2.8); hb.box(980, 1055, 3.1, 48, 11, 0.6)
+        hb.build(coll, root)
+        for i, cm in enumerate((contR, contB, contG)):
+            for j in (0, 1):
+                cb = Builder('BT_Cont%d_%d' % (i, j), cm)
+                cb.box(980 - 15 + i * 14, 1055 + (j - 0.5) * 4.2, 5.4, 11, 3.6, 3.0)
+                cb.build(coll, root)
         K.world_gradient(0.72, horizon=(0.86, 0.50, 0.26), mid=(0.26, 0.36, 0.50), zenith=(0.05, 0.14, 0.38), zmax=0.30, horizon_pos=0.0, mid_pos=0.30)
         K.sun(energy=9.0, elev=24, az=-62, color=(1.0, 0.72, 0.47), angle=0.8)
         K.area('Key', (-2400, -2500, 1500), (400, 1200, 60), 18000000, (1.0, 0.80, 0.60), (2400, 1200))
