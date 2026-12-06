@@ -374,6 +374,58 @@ def main():
         for z in (566.0, 590.0, 598.0):
             beacon.box(0, 0, ZT + z, 2.2, 2.2, 2.2)
         beacon.build(coll, root)
+        # ---------- 珠江新城塔群夜景：冠部灯带 + 四角竖线 + 屋顶航空灯
+        CROWN = Builder('TWR_CrownLED', HM.lit('TWR_CrownLED', (1.0, 0.76, 0.46), 2.6))
+        EDGE = Builder('TWR_EdgeLED', HM.lit('TWREdge_LED', (0.55, 0.76, 1.0), 4.8))
+        BCN2 = Builder('TWR_Beacon2', HM.lit('TWR_Beacon2', (1.0, 0.10, 0.05), 7.0))
+        TWR_NAMES = ('IFC_West_Tower', 'CTF_East_Tower', 'CITIC_Plaza', 'PRT_Tower',
+                     'Guangsheng_Tower', 'Leatop_Tower', 'RF_Center', 'GZ_Bank_Tower',
+                     'Yuexiu_Fin', 'GF_Securities', 'RF_Yingkai', 'GTD_Winter',
+                     'Tianying_East', 'Kaihua_Intl', 'KWG_Intl', 'CKI_Fin',
+                     'Ritz_Carlton', 'Westin', 'W_Hotel', 'KSC_Plaza', 'Poly_Intl',
+                     'Metro_Plaza', 'Sinopec', 'Youth_Palace', 'TKW_West',
+                     'GTD_Spring', 'ZJI_Tower')
+        lit_towers = 0
+        for cname in TWR_NAMES:
+            c = bpy.data.collections.get(cname)
+            if c is None:
+                continue
+            xs = []; ys = []; zs = []
+            for o in c.objects:
+                if o.type != 'MESH':
+                    continue
+                mw = o.matrix_world
+                for v in o.data.vertices:
+                    w = mw @ v.co
+                    xs.append(w.x); ys.append(w.y); zs.append(w.z)
+            if not zs:
+                continue
+            z0 = min(zs); z1 = max(zs)
+            if z1 - z0 < 70:
+                continue
+            zt = z0 + (z1 - z0) * 0.80
+            ux = [x for x, z in zip(xs, zs) if z > zt]
+            uy = [y for y, z in zip(ys, zs) if z > zt]
+            if not ux:
+                continue
+            x0 = min(ux); x1 = max(ux); y0 = min(uy); y1 = max(uy)
+            if x1 - x0 < 4 or y1 - y0 < 4:
+                continue
+            # 跳过顶部为细桅杆/双塔尖的体量，避免冠部灯带浮空或跨塔
+            mz = z0 + (z1 - z0) * 0.62
+            mxs = [x for x, z in zip(xs, zs) if abs(z - mz) < (z1 - z0) * 0.06]
+            mys = [y for y, z in zip(ys, zs) if abs(z - mz) < (z1 - z0) * 0.06]
+            if mxs and ((x1 - x0) < 0.35 * (max(mxs) - min(mxs)) or (y1 - y0) < 0.35 * (max(mys) - min(mys))):
+                continue
+            if cname == 'CITIC_Plaza':
+                continue
+            cx = (x0 + x1) / 2; cy = (y0 + y1) / 2
+            CROWN.box(cx, cy, z1 - 2.4, x1 - x0 + 2.4, y1 - y0 + 2.4, 4.8)
+            BCN2.box(cx, cy, z1 + 1.8, 2.6, 2.6, 2.6)
+            lit_towers += 1
+        for g in (CROWN, BCN2):
+            g.build(coll, root)
+        print('LIT_TOWERS', lit_towers)
         for o in bpy.data.objects:
             if o.type == 'LIGHT':
                 o.visible_camera = False
